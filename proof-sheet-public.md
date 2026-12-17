@@ -1,0 +1,112 @@
+# pq-check: public proof sheet (draft)
+
+Draft for review, 17 Dec 2026. Not published. Every figure below is copied from a named artifact in this repository, listed beside it.
+All times are Europe/Dublin (UTC+0), which is the same as UTC on this date.
+
+pq-check is a post-quantum crypto inventory for smart contracts, programs and repositories. It reports facts about deployed code and keys, each with its evidence, and gives no score, grade or verdict. It is an independent project built for builders listed on HEY Research Lab; HEY Research Lab has not reviewed or endorsed it.
+
+## 1. Verification gate: rounds on 17 Dec 2026
+
+The gate (`make verify`, run through `./pq-check drive verify`) runs lint, offline unit tests, live read-only mainnet tests, a signed-bundle check and an unattended-run contract check, and stops at the first failure.
+
+| Finished (Dublin) | Result | Lint rules | Lessons guarded | Unit tests | Live tests | Artifact |
+|---|---|---|---|---|---|---|
+| 13:19:30 | passed | 12 | 16 | 86 passed | 4 passed | logs/drive/verify-20261217T131907Z.log |
+| 13:25:21 | failed (lint: a lesson guard pointed at a misnamed rule), fixed | - | - | - | - | logs/drive/verify-20261217T132521Z.log |
+| 13:26:06 | passed | 13 | 17 | 86 passed | 4 passed | logs/drive/verify-20261217T132543Z.log |
+| 14:29:13 | passed | 13 | 25 | 105 passed | 4 passed | logs/drive/verify-20261217T142847Z.log |
+| 14:30:06 | passed | 13 | 25 | 105 passed | 4 passed | logs/drive/verify-20261217T142940Z.log |
+| 15:52:08 | passed | 16 | 31 | 123 passed | 4 passed | logs/drive/verify-20261217T155111Z.log |
+| 16:08:32 | passed | 16 | 31 | 123 passed | 4 passed | logs/drive/verify-20261217T160759Z.log, demo/make-verify-output.txt |
+| about 19:00-19:07 (build pass) | passed | 17 | 31 | 126 passed | 4 passed | LEARNING-LOG.md (19:00 build pass), logs/runs/20261217T190517Z-364fe8.json, logs/runs/20261217T190741Z-f0af87.json |
+| 21:19:56 | passed | 17 | 31 | 126 passed | 4 passed | logs/drive/verify-20261217T211922Z.log, demo/make-verify-output.txt |
+
+Seven saved gate logs record a pass. The 19:00 build pass is recorded in the learning log and its two unattended-run manifests (exit 0), not in a saved gate log.
+
+### Current counts (latest gate, 17 Dec 2026 21:19:56 Dublin)
+- Unit tests (offline): 126 passed, 4 deselected (the live tests).
+- Live tests (read-only mainnet reference targets): 4 passed.
+- Lint rules: 17. Lessons in LESSONS.md: 31 (L-001 to L-031), each guarded by a named test or lint rule; lint fails if a guard is missing.
+- Signed verification bundle (reports/selftest-zkedge): SHA-256 and SHA3-256 match; ML-DSA-65 and SLH-DSA-SHA2-128s signatures verified by pqcrypto and again by noble-post-quantum; attestation hash matches; cbom.json matches the signed report; ok = true (demo/make-verify-output.txt, 21:19).
+- Unattended-run contract: manifest 20261217T211956Z-0f42f9 shows exit 0, no writes outside the project, decoy secret not leaked.
+
+## 2. Targets checked
+
+### Fixed live suite (demo/suite-results.md, demo/suite-results.json)
+- Run 17 Dec 2026 16:07:54 Dublin: 31 targets, each scanned twice.
+- Stability: 31 of 31 targets gave identical answers on both reads. Errors 0, problems 0.
+- HEY BN254 cross-check: 10 of 10 targets from HEY's BN254 page match that page.
+- Composition: HEY board top 10 (10), HEY BN254 page (10), HEY's own contracts (2), cross-chain (7), repositories (2).
+- By source: Robinhood Chain 22, Solana 2, GitHub repositories 2, Ethereum 1, Base 1, BNB Smart Chain 1, Elysium 1, Algorand 1.
+- Ecosystems covered: EVM chains (Robinhood Chain, Base, Ethereum, BNB Smart Chain, Elysium), Solana, Algorand, and GitHub repositories.
+- Board ranking used: HEY "Building now" surface, ordered by meaningful ships in the last 30 days, projects with a token, Robinhood Chain (fetched 17 Dec 2026 15:50 Dublin).
+- Tracking diff at 16:07 Dublin (demo/tracking/LATEST.md): 27 targets changed only in the tool's answers (new checks in this build), 4 unchanged; no on-chain changes; HEY board ranking new 0, dropped 0, moved 0.
+
+### Outside baseline: Ethereum Foundation pq-chain-analysis cards
+Each sample is 16 confirmed EF cards. A card counts when pq-check finds the primitive the EF pattern implies. All three samples are labelled development samples (used_for_development: true) because misses found on them were fixed on them (lesson L-027).
+
+| Sample | First-run score | Latest run | Artifact |
+|---|---|---|---|
+| seed 17 | 12/16 | 16/16 | demo/ef-baseline.md |
+| seed 18 | 15/16 | 16/16 | demo/ef-holdout.md |
+| seed 19 (stored as demo/ef-unseen-seed19.md) | 15/16 | 16/16 | demo/ef-unseen-seed19.md |
+
+How seed 19 was scored: a fresh random.seed(19) sample of confirmed cards per pattern, excluding every card in the seed 17 and seed 18 samples, drawn and run once on 17 Dec 2026 before any code change. Its first run scored 15/16; the one miss (card contract-2299fe4d-wallet-owner-keys, P-256 signers stored in deployment signer records) became lesson L-026, and the latest run scores 16/16. Because the fix was made on this sample, 16/16 is a development score, not a held-out result. No held-out EF sample has been scored yet.
+
+## 3. Bankhaus ConfidentialToken: on-chain evidence
+
+Read-only hand check, 17 Dec 2026 14:31-14:55 Dublin, re-read at 15:56 Dublin. Sources: Robinhood Chain RPC (chain 4663), Sourcify, HEY's BN254 page. Facts only, no verdict. Artifacts: demo/bankhaus/BANKHAUS-CHECK.md, logs/recheck-bankhaus-7702.json.
+
+| Fact | Evidence |
+|---|---|
+| Verifier 0x7f6b4b2e26467210cf14c27b01b057d2695d31ee is SigmaBulletsVerifier and is one of Bankhaus's 5 contracts on HEY's BN254 page | HEY BN254 page data; Sourcify name; verified source calls 0x06 and 0x07 (AltBn128) and 0x05 (modexp) |
+| Three ConfidentialTokens: 0x2025c6ee9f15b46ae8ed4b76bbd688e41948ca15, 0x2ac72c1dbe9aa3d03d4af67996dc8a709f36d59f, 0xacb78864ae2f54358e817ba7fdc1b6dfc3caf345 | all three store authority 0x56f82b293cd055536cea387fc14cdee384a898f9 in slot 1 and verifier 0x7f6b4b2e26467210cf14c27b01b057d2695d31ee in slot 3; authority() and verifier() return the same addresses |
+| Re-read block | 140,428,320 (17 Dec 2026 15:56 Dublin): slots unchanged |
+| Authority 0x56f8...98f9 | an EOA (no code), nonce 82 at the re-read, so it has signed 82 transactions |
+| Authority key on chain | deployment txs 0xdd48e56e0c51dcd1d459ee3858e4bc3b2422a971fca2ab6100da54c118ef9596 (nonce 31, created SigmaBulletsVerifier) and 0xd90a5546a15aeb6b22a0bc2f648c8cd64f9bcd499a9464663f0cb44e2763d8cc (nonce 32, created 0x2025...ca15), both 13 Oct 2026 22:23 Dublin, are type-2 transactions carrying signature (r, s); a sender's public key is recoverable from its transaction signature |
+| setVerifier (selector 0x5437988d) | in the verified source, `function setVerifier(...) external onlyAuthority`; in deployed bytecode the only gate before the slot-3 write is "caller == slot 1", otherwise it reverts Unauthorized() |
+| Admin history | all logs of the three tokens from block 0 to 140,378,372 read with no errors; no VerifierUpdated, AuthorityTransferStarted, AuthorityTransferAccepted or PauseToggled event, so the verifier and authority set at deployment are the ones in storage |
+
+Nuance: the verifier is not fixed in place. It sits in storage slot 3 and can be replaced through setVerifier, but only by the slot-1 authority, a single EOA whose public key is recoverable from its past transactions. An earlier suite line (13:20) described the Bankhaus verifier as frozen; that came from pq-check not yet reading the verifier link or the authority role (lessons L-021, L-023), and the reports now read both.
+
+## 4. Algorand Falcon-1024 (pqsig) accounts on mainnet
+
+Artifacts: tests/test_algorand_pqsig.py (8 tests), tests/fixtures/algorand/, lesson L-029, HARD-PROBLEMS.md HP-12.
+
+- Consensus: the mainnet algod /v2/status last-version is specs hash 73c43b4a..., which go-algorand names ConsensusV43; v43 keeps v42's EnablePQSchemeFalcon1024 = true (tests/fixtures/algorand/mainnet-status.json, last-round 67,971,010).
+- Test transaction: U6NDFMOVRJSJB4S7ZUAQAK4FYJ36PGVBTJ5NW4JE2DGNEA34Q7IA, confirmed at round 64,318,882 (22 Aug 2026 17:53:17 UTC). It is a 0 ALGO payment from PPF57PQN...NN7Y to itself, signed with signature.pqsig (scheme f1, salt 3), with note "Biatec Wallet supports native Falcon 1024 accounts" (tests/fixtures/algorand/pqsig-tx.json).
+- Native pqsig account found: PPF57PQNUKYUGNH7SENJFOJFFD7T2QFFCWDKAZ2TCPCURLS6QU7NRFNN7Y, reported as "Falcon-1024 pqsig account".
+- Account rekeyed to a pqsig found: Y5I6E7S3I4SIQEX4W7ZY3UMJZVWVCL32UR5P2WO4EIERLXK5E5DJS4R6VY, auth-addr 7BIB4BO4JTBYFHNOK2YRQUNXI5TMBXFEHBP4BBWS5NMZH3MO7DBBBLCZGA, reported as "rekeyed to a Falcon-1024 pqsig".
+- Before this fix, every Algorand role was labelled "Ed25519 account" with pubkey_revealed true, which marked these pqsig roles as exposed Ed25519 keys.
+
+How pq-check tells them apart from exposed Ed25519 keys:
+1. It takes the authorizing account (auth-addr if the account is rekeyed, otherwise the account itself).
+2. It checks whether that address is an Ed25519 curve point. An Ed25519 account's address is a curve point.
+3. If it is off the curve, it reads the account's sent transactions from the indexer and looks for a pqsig whose salted address, SHA512/256("PQA" || scheme || salt || pk), equals the authority. A match marks the role Falcon-1024 pqsig.
+4. pqsig roles and roles rekeyed to a pqsig are not marked as exposed and get no rekey fix. An off-curve authority whose scheme was not confirmed is reported as such, not as Ed25519. A failed account read is reported as not read (ALGO-ROLE-UNREAD) instead of "not rekeyed".
+5. An Ed25519 account is still reported as Ed25519 (guard test_hp12_ed25519_account_is_still_reported_as_ed25519).
+
+## 5. Deprecation dates and NIST IR 8547
+
+- Primary sources: NIST IR 8547 (https://csrc.nist.gov/pubs/ir/8547/final) gives deprecate 2030, disallow 2035 for the classical algorithms it covers. NIST's 3 Dec 2026 statement (https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) says it will soon release a revised, more aggressive deprecation timeline; no new dates were published when NIST's page was re-read on 17 Dec 2026 at 19:00 Dublin (HARD-PROBLEMS.md HP-14, LEARNING-LOG.md).
+- Rule: lint deprecation-dates-cite-ir8547 (tools/lint.py, built 17 Dec 2026) reads every string expression in pqcheck/ (literals, f-strings, "+" chains) and fails when one contains 2030 or 2035 without both the NIST IR 8547 citation and a note that a faster revised schedule is pending (NIST statement, 3 Dec 2026). A bare integer 2030 or 2035 also fails. The failure message names the fix.
+- Tests: tests/test_deprecation_dates.py has three tests: unpaired dates are flagged (fixture tests/fixtures/deprecation-unpaired.py.txt, 4 offending lines), paired dates pass (fixture tests/fixtures/deprecation-paired.py.txt), and the pqcheck/ tree has no unpaired deprecation year. The positive test was shown failing with the rule disabled and passing with it on. No existing pqcheck/ text contained a 2030/2035 date.
+- Related evidence, Google Quantum AI et al. arXiv 2612.13694 (8 Dec 2026): lesson L-028 (HP-11). A role key with nonce 0 now carries the note that nonce 0 is not protection, because its first transaction reveals the public key, and that recovery within block time is described in arXiv 2612.13694. Example: reports-suite/USDC_on_Base__proxy___permit_/report.md (proxy admin, nonce 0). Guard: tests/test_links.py::test_hp11_nonce0_role_key_says_first_transaction_exposes_it.
+
+## 6. Reproduce these results
+
+```bash
+make setup
+./pq-check drive verify        # lint, unit, live, signed bundle, unattended-run contract
+./pq-check drive suite         # 31-target live suite, two reads per target
+./pq-check drive ef-baseline   # EF pq-chain-analysis sample
+./pq-check verify reports/selftest-zkedge
+```
+
+Live chain reads depend on public RPC and indexer state at the time of the run; block numbers and rounds above are the ones recorded in the artifacts.
+
+## Limits stated in the artifacts
+- EF samples are development samples; no held-out EF score is recorded.
+- PQ verifier correctness (running NIST test vectors against a deployed PQ verifier) is planned, not built (HP-04).
+- Algorand rekey targets are matched by salted pqsig address; decoding the target's LogicSig to confirm falcon_verify is on the roadmap.
+- The third EF sample's file name still contains "unseen" although the file itself labels it a development sample.

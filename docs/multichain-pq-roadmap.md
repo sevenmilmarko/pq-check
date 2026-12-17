@@ -1,0 +1,111 @@
+# Multi-Chain Post-Quantum Migration Roadmap for `pq-check`
+
+## 1. Scope and Standards Anchor
+
+`pq-check` currently scans all **seven chains** where HEY Research Lab lists builders (`pqcheck/chains.py`):
+
+- **EVM chains (5):** Ethereum (chain ID `1`), Base (`8453`), Robinhood Chain (`4663`), BNB Smart Chain (`56`), and Elysium (`99901`).
+- **Non-EVM chains (2):** Solana and Algorand.
+
+Every check follows HEY Research Lab's public product lines: report **which cryptographic primitives, upgrade paths, and role keys are present on chain, with reproducible evidence and sourced fixes** — never trust scores, yes/no verdicts, or wallet profiling.
+
+### Timeline Reference (Enforced by Lint)
+When referencing classical public-key deprecation timelines, `pq-check` cites [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) (which sets deprecation at 2030 and disallowance at 2035) alongside NIST's 3 December 2026 statement ([NIST PQC statement](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security)) announcing that a **faster, more aggressive revised deprecation schedule is pending** (no revised dates published as of 17 December 2026). This pairing is enforced across `pqcheck/` by `lint:deprecation-dates-cite-ir8547` (`HP-14`).
+
+For key-exposure risk, `pq-check` also incorporates Google Quantum AI et al. ([arXiv:2612.13694](https://arxiv.org/abs/2612.13694), 8 December 2026): a role key with `nonce == 0` is **not** protected, because its first broadcast transaction reveals the public key within block-inclusion time (`HP-11`, `L-028`).
+
+---
+
+## 2. Chain-by-Chain Status and Next Deterministic Checks
+
+### A. EVM Chains — Shared Bytecode, Role, and Source Engine
+*(Ethereum `1`, Base `8453`, Robinhood Chain `4663`, BNB Smart Chain `56`, Elysium `99901`)*
+
+- **Live on mainnet today:**
+  - Classical precompiles and curve math: `ecrecover` (`0x01`), BN254 (`0x06`–`0x08`), KZG (`0x0a`), modexp (`0x05`), BLS12-381 (EIP-2537), P-256 (`0x100`), EIP-7702 account delegation, and embedded elliptic-curve constants.
+  - No native EVM post-quantum signature precompiles are live on mainnet yet; PQ verification on EVM today lives in smart-contract verifiers (such as `ETHFALCON`) or draft EIPs.
+- **What `pq-check` detects today:**
+  - CFG bytecode analysis (`EVM-BN254`, `EVM-BN254-PAIRING`, `EVM-ECRECOVER`, `EVM-P256`, `EVM-BLS12`, `EVM-KZG`, `EVM-MODEXP`, `EVM-CURVE-IN-CODE`), reproduced on a second RPC where available.
+  - Linked-logic traversal (`EVM-LINKED`): 0x feature routers, diamond facets, ERC-7579 validator modules, Safe modules, and ABI-named verifier registries (validated across three 16-card Ethereum Foundation `pq-chain-analysis` samples — first-run 12/16, 15/16, 15/16; latest 16/16 on all three).
+  - Off-chain committee registries: `EVM-DAC-BLS` for Arbitrum AnyTrust `SequencerInbox` BLS12-381 keysets (`L-020`).
+  - App-level signature lock-in: `EVM-PERMIT`, `EVM-SIG-ENTRYPOINTS`, `EVM-UPGRADE-PATH` (EIP-1967, legacy `zos`, beacon, clones, upgrade selectors), and `EVM-FROZEN-VERIFIER`.
+  - Role keys and exposure: `EVM-ROLE-<role>`, `EVM-ROLE-<role>-EXPOSED` (with `arXiv:2612.13694` first-spend warning for `nonce == 0`), `EVM-ROLE-<role>-7702` (naming the delegate and what its code verifies, while noting the secp256k1 key remains active), `EVM-ROLE-<role>-SIGNERS` (Safe threshold and signers), and `EVM-EXPOSED-VALUE`.
+  - Source and build integrity: `EVM-SOURCE-MATCH` via Sourcify (covering all 5 EVM chains) + `--repo` byte-identical commit tie + `EVM-PQ-PRIMITIVE` (`[Inferred]` from verified source).
+- **Chain-specific live benchmarks already in `demo/suite-results.md` (17 December 2026):**
+  - **Robinhood Chain (`4663`):** `$HEY`, HEY `ShipEscrow`, HEY "Building now" top 10, 10/10 match with HEY's BN254 page (including Bankhaus's three `ConfidentialToken` contracts whose `authority` `0x56f8…98f9` can swap `SigmaBulletsVerifier` `0x7f6b…31ee`), plus the 561-contract / 192-project Rook reproduction (`demo/rook-comparison.md`) showing 6 EIP-7702 owners delegating to `EIP7702StatelessDeleGator`, `CaliburEntry`, and `SemiModularAccount7702`.
+  - **Ethereum (`1`):** ENS token (`permit` + `ecrecover`, no upgrade path), AnyTrust `SequencerInbox` fixture, and the 48-card EF `pq-chain-analysis` samples.
+  - **Base (`8453`):** USDC (`zos` proxy + `permit`, `L-008`/`L-009`).
+  - **BNB Smart Chain (`56`):** CAKE (`ecrecover`, contract owner).
+  - **Elysium (`99901`):** Active contract bytecode + Sourcify scan.
+- **Draft / research PQ items and next deterministic checks + fixtures:**
+  1. **PQ verifier KAT verification (`HP-04`):** Move `EVM-PQ-PRIMITIVE` from `[Inferred]` to verified by running NIST Known Answer Test vectors against deployed Falcon / ML-DSA / SPHINCS+ verifiers via `eth_call`. *Next fixture:* deployed `ETHFALCON` verifier + `tests/test_pq_kat.py`.
+  2. **SLH-DSA and ML-DSA precompiles (`HP-13`):** Track **EIP-8538** (draft, created 5 December 2026 — three SLH-DSA / FIPS 205 precompiles) and **EIP-8355** (ML-DSA precompiles). Once precompile addresses are assigned, add `STATICCALL` detection to `pqcheck/bytecode.py` and run FIPS 205 / FIPS 204 KAT vectors via `eth_call`.
+  3. **Unnamed storage-slot / immutable verifier discovery:** Follow verifier contract addresses stored in unverified slots or immutables when no Sourcify ABI exists (`ROADMAP.md` item 3). *Next fixture:* unverified proxy/router contract with immutable verifier address.
+  4. **Safe multisig and agent-registry coverage (`HP-08`, `HP-05`):** Add a live Safe-owned contract to `suite/targets.json` (verifying `EVM-ROLE-*-SIGNERS` end to end) and add an ERC-8004-style agent-registry controller check flagging single-EOA controllers.
+  5. **Fresh unseen EF evaluation sample:** Draw a new seed sample covering additional EF patterns (such as `PQ-17` and `PQ-19`) and keep it strictly `used_for_development: false` for unbiased scoring.
+
+---
+
+### B. Solana
+
+- **Live on mainnet today:**
+  - Native accounts and transaction authorization use Ed25519; every on-curve Solana address is its Ed25519 public key by construction.
+  - No native protocol-level post-quantum account signature scheme is live on mainnet today. PQ work in the Solana ecosystem is currently at the program/vault and proposal stage (e.g., hash-based Winternitz one-time signature vaults and research proposals for future PQ signature verification).
+- **What `pq-check` detects today (`pqcheck/solana.py`):**
+  - `SOL-UPGRADEABLE`: reads BPF Upgradeable Loader `programData` upgrade authority.
+  - `SOL-ROLE-<role>`: classifies upgrade, mint, and freeze authorities as Ed25519 key vs. off-curve PDA (recomputed locally from address bytes) vs. renounced.
+  - `SOL-ROLE-<role>-EXPOSED`: flags on-curve Ed25519 authorities as public-key exposed by construction.
+  - Live suite targets: Jupiter v6 program (`JUP6LkbZ…TaV4`, upgradeable with PDA authority) and JUP token mint (`JUPyiwrY…DvCN`, renounced mint and freeze authorities).
+- **Next deterministic checks + fixtures:**
+  1. **Squads multisig authority decoding:** When a program or mint authority is a Squads PDA, decode the Squads vault/multisig account to list member keys, threshold, and Ed25519 exposure (analogous to `EVM-ROLE-*-SIGNERS`). *Next fixture:* archived mainnet Squads v3/v4 multisig account JSON + `tests/test_solana_multisig.py`.
+  2. **Program bytecode / instruction scan:** Inspect deployed BPF ELF binaries (or verified Anchor/IDL sources) for Ed25519 (`Ed25519SigVerify111111111111111111111111111`) and secp256k1 (`KeccakSecp256k11111111111111111111111111111`) precompile invocations, plus hash-based PQ vault patterns (e.g., Winternitz vault program IDs). *Next fixture:* saved BPF program header/instruction fixture + `tests/test_solana_bytecode.py`.
+  3. **PQ syscall / proposal watcher:** Monitor Solana SIMD proposals for native PQ signature verification; add a deterministic check once a mainnet feature gate or precompile address is assigned.
+
+---
+
+### C. Algorand
+
+- **Live on mainnet today:**
+  - Consensus v43 is live on mainnet (preserving v42's `EnablePQSchemeFalcon1024`), enabling native Falcon-1024 `pqsig` accounts (scheme `f1`) and rekeying existing accounts to `pqsig` authorities.
+  - AVM v12 ships the `falcon_verify` opcode, and Algorand state proofs use Falcon keys.
+- **What `pq-check` detects today (`pqcheck/algorand.py`):**
+  - `ALGO-<PROGRAM>-OPS` and `ALGO-<PROGRAM>-FALCON` via `algod` TEAL disassembly.
+  - `ALGO-ROLE-<role>`, `ALGO-AUTHORITY-<role>`, and `ALGO-ROLE-UNREAD` — distinguishing Ed25519, native Falcon-1024 `pqsig`, rekeyed-to-`pqsig`, and unconfirmed off-curve authorities (`HP-12`, `L-029`).
+  - Live suite target: Tinyman v2 AMM app (`1002541853`), plus 8 offline mainnet-fixture tests in `tests/test_algorand_pqsig.py`.
+- **Next deterministic checks + fixtures:**
+  1. **LogicSig disassembly for rekey targets:** When an account is rekeyed to an off-curve address that is not a `pqsig`, fetch and disassemble its LogicSig program to confirm `falcon_verify` usage rather than leaving it `[Inferred]` (`ROADMAP.md` item 5). *Next fixture:* mainnet Falcon LogicSig transaction + `tests/test_algorand_logicsig.py`.
+  2. **Live `pqsig` mainnet tracker:** Implement the incremental tracker scoped in `docs/algorand-pq-tracker-scope.md` to surface native `pqsig` and rekeyed builder accounts continuously.
+
+---
+
+### D. Cross-Chain Repository and Supply-Chain Layer
+
+- **What `pq-check` detects today (`pqcheck/repo.py`, `pqcheck/source_scan.py`):**
+  - `REPO-COMMIT`, `REPO-PQ-PRIMITIVES`, `REPO-PQ-MENTIONS` (`[Inferred]`), `REPO-CLASSICAL`, and `REPO-SOLIDITY` with commit-pinned permalinks.
+  - Live suite targets: `ETHFALCON` and `liboqs-python`.
+- **Next deterministic check + fixture:**
+  - `REPO-DEPS` (`HP-07`): flag known-advisory versions of crypto and build dependencies in `pyproject.toml`, `package.json`, `Cargo.toml`, and `foundry.toml` (starting with `eth-ape <= 0.8.55`, `GHSA-qx7h-4cg5-m4pm`). *Next fixture:* synthetic manifest fixture + `tests/test_repo_deps.py`.
+
+---
+
+## 3. Summary Matrix
+
+| Chain / Family | Native PQ live on mainnet? | Detected by `pq-check` today | Next deterministic check + fixture |
+|---|---|---|---|
+| **Algorand** | **Yes** — Falcon-1024 `pqsig` (v42/v43) + AVM `falcon_verify` | App crypto opcodes, `falcon_verify`, native & rekeyed `pqsig` vs Ed25519 | LogicSig `falcon_verify` decoding + live `pqsig` tracker (`docs/algorand-pq-tracker-scope.md`) |
+| **Ethereum (1)** | **No** — EIP-8538 (SLH-DSA) & EIP-8355 (ML-DSA) are draft | Full EVM CFG bytecode, linked routers/modules, AnyTrust BLS, EIP-7702, roles, nonce-0 warning, Sourcify tie | `eth_call` NIST KATs on deployed PQ verifiers (`HP-04`); EIP-8538/8355 precompiles once assigned (`HP-13`); Safe live fixture (`HP-08`) |
+| **Robinhood Chain (4663)** | **No** — inherits EVM precompile set | Same full EVM engine; 10/10 HEY BN254 page match; 561-contract Rook baseline | Unnamed-slot verifier discovery; agent-registry EOA controller check (`HP-05`); continuous HEY board diffs |
+| **Base (8453), BNB (56), Elysium (99901)** | **No** — inherit EVM precompile set | Same full EVM engine (including legacy `zos` proxies, Sourcify on all 3) | Expand live suite beyond 1 contract/chain to top HEY builders per chain; same KAT & precompile upgrades |
+| **Solana** | **No** — Ed25519 native; PQ vaults/SIMDs in research | Upgradeability, PDA vs Ed25519 on-curve authority exposure | Squads multisig member/threshold decoding; BPF sig-verify instruction scan; Winternitz/PQ vault detection |
+| **GitHub Repos (all chains)** | N/A (code & build artifacts) | Commit-pinned PQ vs classical source rules, Sourcify byte-identical tie | `REPO-DEPS` advisory scan on manifests (`HP-07`) |
+
+---
+
+## 4. Feeding HEY Research Lab's Public Builder Pages
+
+Every chain module writes through the same single-writer pipeline (`pqcheck/check.py`, `pqcheck/remediation.py`, `pqcheck/cbom.py`, `pqcheck/sign.py`):
+
+1. **Structured builder evidence:** Each check produces a plain-English question, factual answer, verifiable on-chain or commit-pinned evidence, and a CycloneDX 1.6 CBOM.
+2. **PQ-signed proof-of-build bundles:** Every report is signed with `ML-DSA-65` and `SLH-DSA-SHA2-128s` and cross-verified offline by both `pqcrypto` and `paulmillr/noble-post-quantum`.
+3. **Continuous diff tracking without noise:** `tools/track.py` separates tool-upgrade diffs from genuine on-chain changes (`L-024`), so a builder page updates only when a contract, authority, delegate, or commit actually changes on chain.
+4. **Public guardrails enforced in CI:** `lint:no-verdict-words` blocks trust scores or "safe"/"unsafe" labels, `lint:no-personal-paths` keeps publishable trees clean, and `make verify` must pass before any snapshot is promoted.
