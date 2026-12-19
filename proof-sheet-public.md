@@ -2,7 +2,7 @@
 
 Draft for review, 17 Dec 2026. Not published. Every figure below is copied from a named artifact in this repository, listed beside it.
 All times are Europe/Dublin (UTC+0), which is the same as UTC on this date.
-Updated 19 Dec 2026 with HP-20, HP-21, L-064, HP-22, and HP-23. Times on 19 Dec 2026 are Europe/Dublin (GMT / UTC+0). The 17 Dec 2026 sections below are preserved. Earlier 19 Dec 2026 records for HP-20, HP-21, L-064, and HP-22 are preserved.
+Updated 19 Dec 2026 with HP-20, HP-21, L-064, HP-22, HP-23, and HP-24. Times on 19 Dec 2026 are Europe/Dublin (GMT / UTC+0). The 17 Dec 2026 sections below are preserved. Earlier 19 Dec 2026 records for HP-20, HP-21, L-064, HP-22, and HP-23 are preserved.
 
 pq-check is a post-quantum crypto inventory for smart contracts, programs and repositories. It reports facts about deployed code and keys, each with its evidence, and gives no score, grade or verdict. It is an independent project built for builders listed on HEY Research Lab; HEY Research Lab has not reviewed or endorsed it.
 
@@ -70,6 +70,24 @@ Two consecutive clean passes were recorded about 16:30 GMT after HP-23. The earl
 - make proof-check: passed twice.
 - make garden-check: passed twice.
 
+### Verification gate after HP-24 (19 Dec 2026 ~16:43 GMT)
+Two consecutive clean passes were recorded about 16:43 GMT after HP-24. The earlier 19 Dec 2026 gate tables above are preserved.
+
+| Check | 19 Dec 2026 ~16:43 GMT result (both passes) |
+|---|---|
+| make models | 25 passed |
+| ./pq-check drive verify | 361 passed, 6 live passed, 20 lint rules, 64 guarded lessons (passed twice, 79–80s each) |
+| make bench-check | p50 0.221–0.225 ms, p95 0.348–0.361 ms (ceiling 250.0 ms, passed twice) |
+| make proof-check | passed twice |
+| make garden-check | passed twice |
+
+### Current counts (19 Dec 2026 ~16:43 GMT gates after HP-24)
+- make models: 25 passed.
+- ./pq-check drive verify: 361 passed, 6 live passed, 20 lint rules, 64 guarded lessons (passed twice, 79–80s each).
+- make bench-check: p50 0.221–0.225 ms, p95 0.348–0.361 ms (ceiling 250.0 ms, passed twice).
+- make proof-check: passed twice.
+- make garden-check: passed twice.
+
 ## 2. Targets checked
 
 ### Fixed live suite (demo/suite-results.md, demo/suite-results.json)
@@ -90,6 +108,7 @@ The 17 Dec 2026 suite record above is unchanged. The 19 Dec 2026 build added the
 - L-064 (pqcheck/bytecode/patterns.py): live Base trial on Uniswap Permit2 (0x000000000022D473030F116dDEE9F6B43aC78BA3) uncovered a miss where ERC-1271 (0x1626ba7e) is encoded as a left-aligned 32-byte PUSH32 constant (bytes4 << 224) at bytecode offset 0x227b. selectors_present() now matches exact left-aligned 32-byte PUSH32 ERC-1271 constants (0x1626ba7e followed by 28 zero bytes). Positive and 5 negative regression tests were added in tests/test_bytecode.py, and Lesson L-064 was recorded in LESSONS.md. Live Base Permit2 reports EVM-SIG-ENTRYPOINTS: EIP-712, ERC-1271 (offset 0x227b) and EVM-HEGOTA-PQ: ecRecover paired with ERC-1271 (0x1626ba7e) fallback.
 - HP-22 (pqcheck/replay.py): every pq-check proof bundle includes an executable, read-only replay.sh script for one-click offline dual-PQ signature verification (--offline) and read-only EVM/Solana/Algorand RPC bytecode and anchor replay (--rpc / --latest). Live-verified against Robinhood Chain ZKEdgeOpenVerifier (0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5): offline dual-PQ verification passed and --rpc --latest matched the 18,367-byte code_sha256 (with an explicit hint when a non-archive RPC prunes historical blocks). Guarded by tests/test_replay.py including Hypothesis bash -n shell-safety invariants.
 - HP-23 (./pq-check diff, pqcheck/upgrade_diff.py, pqcheck/upgrade_diff_cli.py, docs/features/diff.md, tests/test_diff.py), verified 19 Dec 2026 ~16:30 GMT: compares two saved pq-check reports/bundles or two live on-chain EVM targets (such as a proxy vs a candidate implementation) via ./pq-check diff --before <a_or_addr> --after <b_or_addr> [--chain <chain>] [--out <dir>] [--format json|md] [--dry-run]. Emits evidence-only JSON (pq-check/upgrade-diff/v1) and Markdown grouping deltas into cryptographic_primitives, signature_entrypoints, upgrade_and_proxy, role_controllers, key_exposure, and other, while separating on_chain_change from tool_or_schema_only changes. Supports --dry-run (writes zero files) and lists all commands/flags in --help. Live-verified on Base mainnet: Base USDC proxy (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) vs Base Uniswap Permit2 (0x000000000022D473030F116dDEE9F6B43aC78BA3): on_chain_change, proxy_implementation 0x2ce6311ddae708829bc0784c967b7d77d19fd779 -> null, Added 0 / Removed 5 / Changed 9 / Unchanged 6. Base USDC proxy (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) vs its current FiatTokenV2_2 implementation (0x2ce6311ddae708829bc0784c967b7d77d19fd779) (--dry-run): on_chain_change, Added 0 / Removed 3 / Changed 7 / Unchanged 10, written: false. Live self-diff of Base Permit2 vs Base Permit2 (--dry-run): unchanged, Added 0 / Removed 0 / Changed 0 / Unchanged 15. Guarded by 10 unit, Hypothesis property, and CLI tests in tests/test_diff.py (including regression guards for zos_implementation/eip1967_implementation extraction and negative bytecode-scan envelope suppression on unchanged answers) and lint:no-verdict-words.
+- HP-24 (action.yml, ./pq-check ci-gate, pqcheck/ci_gate.py, pqcheck/ci_gate_cli.py, docs/examples/pq-check-pr-gate.yml, docs/features/ci-gate.md, tests/test_ci_action.py), verified 19 Dec 2026 ~16:43 GMT: reusable composite GitHub Action at repo root (action.yml, passing all inputs via env: with zero raw ${{ inputs.* }} shell interpolation) plus CLI command ./pq-check ci-gate (pq-check/ci-gate/v1). Supports git-diff (isolated git archive export of --base-ref), baseline-diff, report-diff, and snapshot modes; strips commit-SHA-only drift in repo diffs; emits evidence-only GitHub Step Summary Markdown ($GITHUB_STEP_SUMMARY) and $GITHUB_OUTPUT metrics (has-changes, added-count, changed-count, removed-count, added-classical-count, removed-pq-count, policy-triggered, summary-path, json-path). Supports explicit factual --fail-on policies (none default, new-classical, removed-pq, dep-advisory, kat-regression, any-on-chain-change, any-regression) with deterministic exit codes (0 clean/informational, 2 factual policy triggered, 1 usage/runtime error) and --dry-run (writes zero files and leaves $GITHUB_STEP_SUMMARY / $GITHUB_OUTPUT untouched). End-to-end verified on a temp git repo PR commit adding contracts/Signer.sol calling ecrecover(h, v, r, s) with --fail-on new-classical: exit 2, has-changes=true, added-count=1, changed-count=1, added-classical-count=1, policy-triggered=true, emitting evidence-only Markdown summary; also verified ./pq-check ci-gate --path . --dry-run --format md on pq-check itself (mode: snapshot, exit 0, zero writes). Guarded by 10 unit, Hypothesis property, YAML schema, and subprocess e2e tests in tests/test_ci_action.py and lint:no-verdict-words.
 
 ### Outside baseline: Ethereum Foundation pq-chain-analysis cards
 Each sample is 16 confirmed EF cards. A card counts when pq-check finds the primitive the EF pattern implies. All three samples are labelled development samples (used_for_development: true) because misses found on them were fixed on them (lesson L-027).
@@ -167,6 +186,14 @@ On 19 Dec 2026 (~16:30 GMT), contract upgrade-diff mode (HP-23) is:
 
 --dry-run writes zero files. --help lists all commands and flags.
 
+On 19 Dec 2026 (~16:43 GMT), GitHub CI Action PR post-quantum regression gates (HP-24) are:
+
+```bash
+./pq-check ci-gate --path . --dry-run --format md
+```
+
+--dry-run writes zero files and leaves $GITHUB_STEP_SUMMARY / $GITHUB_OUTPUT untouched. The reusable composite Action is action.yml at repo root; an example workflow is docs/examples/pq-check-pr-gate.yml.
+
 Live chain reads depend on public RPC and indexer state at the time of the run; block numbers and rounds above are the ones recorded in the artifacts.
 
 ## Limits stated in the artifacts
@@ -174,4 +201,4 @@ Live chain reads depend on public RPC and indexer state at the time of the run; 
 - PQ verifier correctness (running NIST test vectors against a deployed PQ verifier) is planned, not built (HP-04).
 - Algorand rekey targets are matched by salted pqsig address; decoding the target's LogicSig to confirm falcon_verify is on the roadmap.
 - The third EF sample's file name still contains "unseen" although the file itself labels it a development sample.
-- Queued on 19 Dec 2026 (evidence-only, docs/multichain-pq-roadmap.md): HP-24 GitHub CI Action for PR post-quantum regression gates.
+- Queued on 19 Dec 2026 (evidence-only, docs/multichain-pq-roadmap.md): HP-25 EVM unnamed storage-slot and immutable verifier discovery for unverified proxies/routers.
