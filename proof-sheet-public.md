@@ -2,6 +2,7 @@
 
 Draft for review, 17 Dec 2026. Not published. Every figure below is copied from a named artifact in this repository, listed beside it.
 All times are Europe/Dublin (UTC+0), which is the same as UTC on this date.
+Updated 19 Dec 2026 with HP-20, HP-21, L-064, and HP-22. Times on 19 Dec 2026 are Europe/Dublin (GMT / UTC+0). The 17 Dec 2026 sections below are preserved.
 
 pq-check is a post-quantum crypto inventory for smart contracts, programs and repositories. It reports facts about deployed code and keys, each with its evidence, and gives no score, grade or verdict. It is an independent project built for builders listed on HEY Research Lab; HEY Research Lab has not reviewed or endorsed it.
 
@@ -30,6 +31,27 @@ Seven saved gate logs record a pass. The 19:00 build pass is recorded in the lea
 - Signed verification bundle (reports/selftest-zkedge): SHA-256 and SHA3-256 match; ML-DSA-65 and SLH-DSA-SHA2-128s signatures verified by pqcrypto and again by noble-post-quantum; attestation hash matches; cbom.json matches the signed report; ok = true (demo/make-verify-output.txt, 21:19).
 - Unattended-run contract: manifest 20261217T211956Z-0f42f9 shows exit 0, no writes outside the project, decoy secret not leaked.
 
+## 1b. Verification gate: rounds on 19 Dec 2026
+
+All times in this section are Europe/Dublin (GMT / UTC+0). The 17 Dec 2026 gate table in section 1 is preserved.
+
+Two consecutive clean passes were recorded: 14:48–14:49 GMT, and again about 16:00 GMT after HP-22.
+
+| Check | 19 Dec 2026 result (both passes) |
+|---|---|
+| make models | 25 passed |
+| ./pq-check drive verify | 343+ passed, 20 lint rules, 64+ guarded lessons (passed twice) |
+| make bench-check | p95 0.356–0.43 ms (passed twice) |
+| make proof-check | passed twice |
+| make garden-check | passed twice |
+
+### Current counts (19 Dec 2026 gates)
+- make models: 25 passed.
+- ./pq-check drive verify: 343+ passed, 20 lint rules, 64+ guarded lessons.
+- make bench-check: p95 0.356–0.43 ms.
+- make proof-check: passed.
+- make garden-check: passed.
+
 ## 2. Targets checked
 
 ### Fixed live suite (demo/suite-results.md, demo/suite-results.json)
@@ -41,6 +63,14 @@ Seven saved gate logs record a pass. The 19:00 build pass is recorded in the lea
 - Ecosystems covered: EVM chains (Robinhood Chain, Base, Ethereum, BNB Smart Chain, Elysium), Solana, Algorand, and GitHub repositories.
 - Board ranking used: HEY "Building now" surface, ordered by meaningful ships in the last 30 days, projects with a token, Robinhood Chain (fetched 17 Dec 2026 15:50 Dublin).
 - Tracking diff at 16:07 Dublin (demo/tracking/LATEST.md): 27 targets changed only in the tool's answers (new checks in this build), 4 unchanged; no on-chain changes; HEY board ranking new 0, dropped 0, moved 0.
+
+### 19 Dec 2026 live and fixture records
+The 17 Dec 2026 suite record above is unchanged. The 19 Dec 2026 build added these records:
+
+- HP-20 (pqcheck/agent_pq_anchor.py): detects on-chain ERC-8547 PQ anchor contracts and emits evidence-only findings. Live-verified on Robinhood Chain against an ERC-8547 daily anchor (0xd730...) and FlyLogRootsV2 (0x9344...).
+- HP-21 (pqcheck/safe_erc1271.py): inspects Safe multisig contract owners implementing isValidSignature(bytes32,bytes) (0x1626ba7e) and reports whether an owner falls back to classical ecrecover. Verified with a synthetic Safe ERC-1271 contract owner calling ecrecover, reported factually as classical_ecrecover (1 ERC-1271 contract signer(s) (1 ecrecover)).
+- L-064 (pqcheck/bytecode/patterns.py): live Base trial on Uniswap Permit2 (0x000000000022D473030F116dDEE9F6B43aC78BA3) uncovered a miss where ERC-1271 (0x1626ba7e) is encoded as a left-aligned 32-byte PUSH32 constant (bytes4 << 224) at bytecode offset 0x227b. selectors_present() now matches exact left-aligned 32-byte PUSH32 ERC-1271 constants (0x1626ba7e followed by 28 zero bytes). Positive and 5 negative regression tests were added in tests/test_bytecode.py, and Lesson L-064 was recorded in LESSONS.md. Live Base Permit2 reports EVM-SIG-ENTRYPOINTS: EIP-712, ERC-1271 (offset 0x227b) and EVM-HEGOTA-PQ: ecRecover paired with ERC-1271 (0x1626ba7e) fallback.
+- HP-22 (pqcheck/replay.py): every pq-check proof bundle includes an executable, read-only replay.sh script for one-click offline dual-PQ signature verification (--offline) and read-only EVM/Solana/Algorand RPC bytecode and anchor replay (--rpc / --latest). Live-verified against Robinhood Chain ZKEdgeOpenVerifier (0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5): offline dual-PQ verification passed and --rpc --latest matched the 18,367-byte code_sha256 (with an explicit hint when a non-archive RPC prunes historical blocks). Guarded by tests/test_replay.py including Hypothesis bash -n shell-safety invariants.
 
 ### Outside baseline: Ethereum Foundation pq-chain-analysis cards
 Each sample is 16 confirmed EF cards. A card counts when pq-check finds the primitive the EF pattern implies. All three samples are labelled development samples (used_for_development: true) because misses found on them were fixed on them (lesson L-027).
@@ -103,6 +133,13 @@ make setup
 ./pq-check verify reports/selftest-zkedge
 ```
 
+On 19 Dec 2026, a signed proof bundle also contains replay.sh (HP-22). From the bundle directory:
+
+```bash
+./replay.sh --offline          # dual-PQ signature verification
+./replay.sh --rpc --latest     # read-only RPC bytecode and anchor replay
+```
+
 Live chain reads depend on public RPC and indexer state at the time of the run; block numbers and rounds above are the ones recorded in the artifacts.
 
 ## Limits stated in the artifacts
@@ -110,3 +147,4 @@ Live chain reads depend on public RPC and indexer state at the time of the run; 
 - PQ verifier correctness (running NIST test vectors against a deployed PQ verifier) is planned, not built (HP-04).
 - Algorand rekey targets are matched by salted pqsig address; decoding the target's LogicSig to confirm falcon_verify is on the roadmap.
 - The third EF sample's file name still contains "unseen" although the file itself labels it a development sample.
+- Queued on 19 Dec 2026 (evidence-only, docs/multichain-pq-roadmap.md): HP-23 contract upgrade-diff mode (compare a contract's PQ inventory before and after a proxy upgrade or new deployment); HP-24 GitHub CI Action for PR post-quantum regression gates.

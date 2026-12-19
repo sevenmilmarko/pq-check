@@ -9,6 +9,8 @@
 
 Every check follows HEY Research Lab's public product lines: report **which cryptographic primitives, upgrade paths, and role keys are present on chain, with reproducible evidence and sourced fixes** — never trust scores, yes/no verdicts, or wallet profiling.
 
+`pq-check` is an independent project. HEY Research Lab has not reviewed or endorsed it.
+
 ### Timeline Reference (Enforced by Lint)
 When referencing classical public-key deprecation timelines, `pq-check` cites [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) (which sets deprecation at 2030 and disallowance at 2035) alongside NIST's 3 December 2026 statement ([NIST PQC statement](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security)) announcing that a **faster, more aggressive revised deprecation schedule is pending** (no revised dates published as of 17 December 2026). This pairing is enforced across `pqcheck/` by `lint:deprecation-dates-cite-ir8547` (`HP-14`).
 
@@ -31,18 +33,30 @@ For key-exposure risk, `pq-check` also incorporates Google Quantum AI et al. ([a
   - App-level signature lock-in: `EVM-PERMIT`, `EVM-SIG-ENTRYPOINTS`, `EVM-UPGRADE-PATH` (EIP-1967, legacy `zos`, beacon, clones, upgrade selectors), and `EVM-FROZEN-VERIFIER`.
   - Role keys and exposure: `EVM-ROLE-<role>`, `EVM-ROLE-<role>-EXPOSED` (with `arXiv:2612.13694` first-spend warning for `nonce == 0`), `EVM-ROLE-<role>-7702` (naming the delegate and what its code verifies, while noting the secp256k1 key remains active), `EVM-ROLE-<role>-SIGNERS` (Safe threshold and signers), and `EVM-EXPOSED-VALUE`.
   - Source and build integrity: `EVM-SOURCE-MATCH` via Sourcify (covering all 5 EVM chains) + `--repo` byte-identical commit tie + `EVM-PQ-PRIMITIVE` (`[Inferred]` from verified source).
+  - **19 December 2026 additions (evidence-only):**
+    - `HP-20` (`pqcheck/agent_pq_anchor.py`): detects on-chain ERC-8547 PQ anchor contracts and emits evidence-only findings. Live-verified on Robinhood Chain against an ERC-8547 daily anchor (`0xd730...`) and `FlyLogRootsV2` (`0x9344...`).
+    - `HP-21` (`pqcheck/safe_erc1271.py`): inspects Safe multisig contract owners implementing `isValidSignature(bytes32,bytes)` (`0x1626ba7e`) and reports whether an owner falls back to classical `ecrecover`. Verified with a synthetic Safe ERC-1271 contract owner calling `ecrecover`, reported factually as `classical_ecrecover` (`1 ERC-1271 contract signer(s) (1 ecrecover)`).
+    - `L-064` (`pqcheck/bytecode/patterns.py`): `selectors_present()` matches exact left-aligned 32-byte `PUSH32` ERC-1271 constants (`0x1626ba7e` followed by 28 zero bytes). Live Base Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`) reports `EVM-SIG-ENTRYPOINTS: EIP-712, ERC-1271` (offset `0x227b`) and `EVM-HEGOTA-PQ: ecRecover paired with ERC-1271 (0x1626ba7e) fallback`.
+    - `HP-22` (`pqcheck/replay.py`): every `pq-check proof` bundle includes an executable, read-only `replay.sh` for offline dual-PQ signature verification (`--offline`) and read-only EVM/Solana/Algorand RPC bytecode and anchor replay (`--rpc` / `--latest`). Live-verified against Robinhood Chain `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5`): offline dual-PQ verification passed and `--rpc --latest` matched the 18,367-byte `code_sha256`.
 - **Chain-specific live benchmarks already in `demo/suite-results.md` (17 December 2026):**
   - **Robinhood Chain (`4663`):** `$HEY`, HEY `ShipEscrow`, HEY "Building now" top 10, 10/10 match with HEY's BN254 page (including Bankhaus's three `ConfidentialToken` contracts whose `authority` `0x56f8…98f9` can swap `SigmaBulletsVerifier` `0x7f6b…31ee`), plus the 561-contract / 192-project Rook reproduction (`demo/rook-comparison.md`) showing 6 EIP-7702 owners delegating to `EIP7702StatelessDeleGator`, `CaliburEntry`, and `SemiModularAccount7702`.
   - **Ethereum (`1`):** ENS token (`permit` + `ecrecover`, no upgrade path), AnyTrust `SequencerInbox` fixture, and the 48-card EF `pq-chain-analysis` samples.
   - **Base (`8453`):** USDC (`zos` proxy + `permit`, `L-008`/`L-009`).
   - **BNB Smart Chain (`56`):** CAKE (`ecrecover`, contract owner).
   - **Elysium (`99901`):** Active contract bytecode + Sourcify scan.
+- **Chain-specific live records added 19 December 2026 (Europe/Dublin, GMT / UTC+0):**
+  - **Robinhood Chain (`4663`):** ERC-8547 daily anchor (`0xd730...`) and `FlyLogRootsV2` (`0x9344...`) for `HP-20`; `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5`) for `HP-22` `replay.sh` (offline dual-PQ verification passed; `--rpc --latest` matched the 18,367-byte `code_sha256`; explicit hint when a non-archive RPC prunes historical blocks).
+  - **Base (`8453`):** Uniswap Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`) for `L-064`. The live trial uncovered a miss where `ERC-1271` (`0x1626ba7e`) is encoded as a left-aligned 32-byte `PUSH32` constant (`bytes4 << 224`) at bytecode offset `0x227b`. After the `selectors_present()` fix, live Base Permit2 reports `EVM-SIG-ENTRYPOINTS: EIP-712, ERC-1271` (offset `0x227b`) and `EVM-HEGOTA-PQ: ecRecover paired with ERC-1271 (0x1626ba7e) fallback`. Positive and 5 negative regression tests are in `tests/test_bytecode.py`; Lesson `L-064` is recorded in `LESSONS.md`.
+  - **Synthetic fixture:** Safe ERC-1271 contract owner calling `ecrecover`, reported as `classical_ecrecover` (`1 ERC-1271 contract signer(s) (1 ecrecover)`) for `HP-21`.
+- **19 December 2026 verification gate (Europe/Dublin, GMT / UTC+0):** two consecutive clean passes (14:48–14:49 GMT and again about 16:00 GMT after `HP-22`): `make models` 25 passed; `./pq-check drive verify` 343+ passed, 20 lint rules, 64+ guarded lessons (passed twice); `make bench-check` p95 0.356–0.43 ms (passed twice); `make proof-check` passed twice; `make garden-check` passed twice. The 17 December 2026 suite records above are preserved.
 - **Draft / research PQ items and next deterministic checks + fixtures:**
   1. **PQ verifier KAT verification (`HP-04`):** Move `EVM-PQ-PRIMITIVE` from `[Inferred]` to verified by running NIST Known Answer Test vectors against deployed Falcon / ML-DSA / SPHINCS+ verifiers via `eth_call`. *Next fixture:* deployed `ETHFALCON` verifier + `tests/test_pq_kat.py`.
   2. **SLH-DSA and ML-DSA precompiles (`HP-13`):** Track **EIP-8538** (draft, created 5 December 2026 — three SLH-DSA / FIPS 205 precompiles) and **EIP-8355** (ML-DSA precompiles). Once precompile addresses are assigned, add `STATICCALL` detection to `pqcheck/bytecode.py` and run FIPS 205 / FIPS 204 KAT vectors via `eth_call`.
   3. **Unnamed storage-slot / immutable verifier discovery:** Follow verifier contract addresses stored in unverified slots or immutables when no Sourcify ABI exists (`ROADMAP.md` item 3). *Next fixture:* unverified proxy/router contract with immutable verifier address.
   4. **Safe multisig and agent-registry coverage (`HP-08`, `HP-05`):** Add a live Safe-owned contract to `suite/targets.json` (verifying `EVM-ROLE-*-SIGNERS` end to end) and add an ERC-8004-style agent-registry controller check flagging single-EOA controllers.
   5. **Fresh unseen EF evaluation sample:** Draw a new seed sample covering additional EF patterns (such as `PQ-17` and `PQ-19`) and keep it strictly `used_for_development: false` for unbiased scoring.
+  6. **Contract upgrade-diff mode (`HP-23`, queued 19 December 2026):** Compare a contract's PQ inventory before and after a proxy upgrade or new deployment. Evidence-only.
+  7. **GitHub CI Action for PR post-quantum regression gates (`HP-24`, queued 19 December 2026):** Evidence-only PR gates.
 
 ---
 
@@ -93,11 +107,11 @@ For key-exposure risk, `pq-check` also incorporates Google Quantum AI et al. ([a
 | Chain / Family | Native PQ live on mainnet? | Detected by `pq-check` today | Next deterministic check + fixture |
 |---|---|---|---|
 | **Algorand** | **Yes** — Falcon-1024 `pqsig` (v42/v43) + AVM `falcon_verify` | App crypto opcodes, `falcon_verify`, native & rekeyed `pqsig` vs Ed25519 | LogicSig `falcon_verify` decoding + live `pqsig` tracker (`docs/algorand-pq-tracker-scope.md`) |
-| **Ethereum (1)** | **No** — EIP-8538 (SLH-DSA) & EIP-8355 (ML-DSA) are draft | Full EVM CFG bytecode, linked routers/modules, AnyTrust BLS, EIP-7702, roles, nonce-0 warning, Sourcify tie | `eth_call` NIST KATs on deployed PQ verifiers (`HP-04`); EIP-8538/8355 precompiles once assigned (`HP-13`); Safe live fixture (`HP-08`) |
-| **Robinhood Chain (4663)** | **No** — inherits EVM precompile set | Same full EVM engine; 10/10 HEY BN254 page match; 561-contract Rook baseline | Unnamed-slot verifier discovery; agent-registry EOA controller check (`HP-05`); continuous HEY board diffs |
-| **Base (8453), BNB (56), Elysium (99901)** | **No** — inherit EVM precompile set | Same full EVM engine (including legacy `zos` proxies, Sourcify on all 3) | Expand live suite beyond 1 contract/chain to top HEY builders per chain; same KAT & precompile upgrades |
+| **Ethereum (1)** | **No** — EIP-8538 (SLH-DSA) & EIP-8355 (ML-DSA) are draft | Full EVM CFG bytecode, linked routers/modules, AnyTrust BLS, EIP-7702, roles, nonce-0 warning, Sourcify tie; 19 Dec 2026 shared EVM engine: `HP-21` Safe ERC-1271 contract-owner inspection (synthetic fixture), `L-064` left-aligned `PUSH32` ERC-1271 matching, `HP-22` `replay.sh` | `eth_call` NIST KATs on deployed PQ verifiers (`HP-04`); EIP-8538/8355 precompiles once assigned (`HP-13`); Safe live fixture (`HP-08`); upgrade-diff mode (`HP-23`); GitHub CI Action (`HP-24`) |
+| **Robinhood Chain (4663)** | **No** — inherits EVM precompile set | Same full EVM engine; 10/10 HEY BN254 page match; 561-contract Rook baseline; 19 Dec 2026: ERC-8547 anchors (`HP-20`) on `0xd730...` and `FlyLogRootsV2` (`0x9344...`); `HP-22` replay of `ZKEdgeOpenVerifier` | Unnamed-slot verifier discovery; agent-registry EOA controller check (`HP-05`); continuous HEY board diffs; upgrade-diff mode (`HP-23`) |
+| **Base (8453), BNB (56), Elysium (99901)** | **No** — inherit EVM precompile set | Same full EVM engine (including legacy `zos` proxies, Sourcify on all 3); 19 Dec 2026: Base Permit2 `L-064` left-aligned `PUSH32` ERC-1271 at offset `0x227b` | Expand live suite beyond 1 contract/chain to top HEY builders per chain; same KAT & precompile upgrades |
 | **Solana** | **No** — Ed25519 native; PQ vaults/SIMDs in research | Upgradeability, PDA vs Ed25519 on-curve authority exposure | Squads multisig member/threshold decoding; BPF sig-verify instruction scan; Winternitz/PQ vault detection |
-| **GitHub Repos (all chains)** | N/A (code & build artifacts) | Commit-pinned PQ vs classical source rules, Sourcify byte-identical tie | `REPO-DEPS` advisory scan on manifests (`HP-07`) |
+| **GitHub Repos (all chains)** | N/A (code & build artifacts) | Commit-pinned PQ vs classical source rules, Sourcify byte-identical tie | `REPO-DEPS` advisory scan on manifests (`HP-07`); GitHub CI Action for PR post-quantum regression gates (`HP-24`, queued 19 December 2026) |
 
 ---
 
@@ -106,6 +120,6 @@ For key-exposure risk, `pq-check` also incorporates Google Quantum AI et al. ([a
 Every chain module writes through the same single-writer pipeline (`pqcheck/check.py`, `pqcheck/remediation.py`, `pqcheck/cbom.py`, `pqcheck/sign.py`):
 
 1. **Structured builder evidence:** Each check produces a plain-English question, factual answer, verifiable on-chain or commit-pinned evidence, and a CycloneDX 1.6 CBOM.
-2. **PQ-signed proof-of-build bundles:** Every report is signed with `ML-DSA-65` and `SLH-DSA-SHA2-128s` and cross-verified offline by both `pqcrypto` and `paulmillr/noble-post-quantum`.
+2. **PQ-signed proof-of-build bundles:** Every report is signed with `ML-DSA-65` and `SLH-DSA-SHA2-128s` and cross-verified offline by both `pqcrypto` and `paulmillr/noble-post-quantum`. As of 19 December 2026, every `pq-check proof` bundle also includes executable, read-only `replay.sh` (`HP-22`) for `--offline` dual-PQ verification and `--rpc` / `--latest` read-only bytecode and anchor replay, guarded by `tests/test_replay.py` including Hypothesis `bash -n` shell-safety invariants.
 3. **Continuous diff tracking without noise:** `tools/track.py` separates tool-upgrade diffs from genuine on-chain changes (`L-024`), so a builder page updates only when a contract, authority, delegate, or commit actually changes on chain.
 4. **Public guardrails enforced in CI:** `lint:no-verdict-words` blocks trust scores or "safe"/"unsafe" labels, `lint:no-personal-paths` keeps publishable trees clean, and `make verify` must pass before any snapshot is promoted.
