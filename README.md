@@ -14,7 +14,7 @@ Figures, dates, rounds, block numbers, and addresses below are copied from the p
 
 ## What it reports
 
-A check records which elliptic-curve and pairing primitives deployed code calls (BN254, BLS12-381, KZG, P-256), where signatures are accepted (`ecrecover`, permit, EIP-712, ERC-1271), whether code can be upgraded, which keys control it, and whether those public keys are already on chain. As of 19 Dec 2026 the same evidence-only reports also cover ERC-8547 AI-agent post-quantum anchors (`HP-20`), Safe ERC-1271 contract owners (`HP-21`), left-aligned `PUSH32` ERC-1271 selector matching (`L-064`), a one-click `replay.sh` inside every signed proof bundle (`HP-22`), and contract upgrade-diff mode (`HP-23`, `./pq-check diff`).
+A check records which elliptic-curve and pairing primitives deployed code calls (BN254, BLS12-381, KZG, P-256), where signatures are accepted (`ecrecover`, permit, EIP-712, ERC-1271), whether code can be upgraded, which keys control it, and whether those public keys are already on chain. As of 19 Dec 2026 the same evidence-only reports also cover ERC-8547 AI-agent post-quantum anchors (`HP-20`), Safe ERC-1271 contract owners (`HP-21`), left-aligned `PUSH32` ERC-1271 selector matching (`L-064`), a one-click `replay.sh` inside every signed proof bundle (`HP-22`), contract upgrade-diff mode (`HP-23`, `./pq-check diff`), and a GitHub CI Action for PR post-quantum regression gates (`HP-24`, `action.yml`, `./pq-check ci-gate`).
 
 Each check is a plain-English question, a factual answer, and on-chain or commit-pinned evidence, plus a CycloneDX 1.6 CBOM. The repository outline names the report labels verified, single-read, and `[Inferred]`. The playbook and roadmap record `[Inferred]` as the tag for prose mentions and for `EVM-PQ-PRIMITIVE` and `REPO-PQ-MENTIONS`.
 
@@ -25,6 +25,8 @@ Signed-bundle check recorded for `reports/selftest-zkedge` at the 17 Dec 2026 21
 On 19 Dec 2026, every `pq-check proof` bundle also includes an executable, read-only `replay.sh` (`HP-22`, `pqcheck/replay.py`) for offline dual-PQ signature verification (`--offline`) and read-only EVM, Solana, and Algorand RPC bytecode and anchor replay (`--rpc` / `--latest`).
 
 On 19 Dec 2026 (~16:30 GMT), `./pq-check diff` (`HP-23`, `pqcheck/upgrade_diff.py`, `pqcheck/upgrade_diff_cli.py`) compares two saved `pq-check` reports/bundles or two live on-chain EVM targets and emits evidence-only JSON (`pq-check/upgrade-diff/v1`) and Markdown.
+
+On 19 Dec 2026 (~16:43 GMT), a reusable composite GitHub Action at repo root (`HP-24`, `action.yml`) and `./pq-check ci-gate` (`pqcheck/ci_gate.py`, `pqcheck/ci_gate_cli.py`, `pq-check/ci-gate/v1`) emit evidence-only PR post-quantum regression records.
 
 ## Chains and checks
 
@@ -37,7 +39,7 @@ The fixed live suite on 17 Dec 2026 16:07:54 Dublin covered 31 targets. By sourc
 | EVM | Ethereum `1`, Base `8453`, Robinhood Chain `4663`, BNB Smart Chain `56`, Elysium `99901` | No native EVM post-quantum signature precompile is live on mainnet. Robinhood Chain, Base, BNB Smart Chain, and Elysium inherit the EVM precompile set. PQ verification on EVM today lives in smart-contract verifiers (such as ETHFALCON) or draft EIPs. On Ethereum, EIP-8538 (SLH-DSA / FIPS 205, draft created 5 December 2026) and EIP-8355 (ML-DSA) are drafts. | `EVM-BN254`, `EVM-BN254-PAIRING`, `EVM-ECRECOVER`, `EVM-P256`, `EVM-BLS12`, `EVM-KZG`, `EVM-MODEXP`, `EVM-CURVE-IN-CODE`; `EVM-LINKED` (routers, diamond facets, ERC-7579 validator modules, Safe modules, ABI-named verifier registries); `EVM-DAC-BLS`; `EVM-PERMIT`, `EVM-SIG-ENTRYPOINTS`, `EVM-UPGRADE-PATH`, `EVM-FROZEN-VERIFIER`; `EVM-ROLE-<role>`, `EVM-ROLE-<role>-EXPOSED`, `EVM-ROLE-<role>-7702`, `EVM-ROLE-<role>-SIGNERS`, `EVM-EXPOSED-VALUE`; `EVM-SOURCE-MATCH` via Sourcify on all 5 EVM chains; `EVM-PQ-PRIMITIVE` tagged `[Inferred]`. 19 Dec 2026 additions: ERC-8547 PQ anchor detection (`HP-20`); Safe ERC-1271 contract-owner inspection (`HP-21`); left-aligned `PUSH32` ERC-1271 selector matching (`L-064`); `EVM-HEGOTA-PQ` recorded on live Base Permit2; contract upgrade-diff mode (`HP-23`, `./pq-check diff`) |
 | Solana | - | Accounts and transaction authorization use Ed25519. No native protocol-level post-quantum account signature scheme is live on mainnet today. PQ work in the Solana ecosystem is currently at the program/vault and proposal stage. | `SOL-UPGRADEABLE`; `SOL-ROLE-<role>` (Ed25519 key, off-curve PDA, or renounced); `SOL-ROLE-<role>-EXPOSED` |
 | Algorand | - | Consensus v43 is live and preserves v42's `EnablePQSchemeFalcon1024`. Native Falcon-1024 `pqsig` accounts (scheme `f1`) and rekeying existing accounts to a `pqsig` authority are live. AVM v12 has `falcon_verify`. | `ALGO-<PROGRAM>-OPS`, `ALGO-<PROGRAM>-FALCON`; `ALGO-ROLE-<role>`, `ALGO-AUTHORITY-<role>`, `ALGO-ROLE-UNREAD` (Ed25519, native Falcon-1024 `pqsig`, rekeyed-to-`pqsig`, or off-curve authority whose scheme was not confirmed) |
-| GitHub repositories | - | N/A (code and build artifacts) | `REPO-COMMIT`, `REPO-PQ-PRIMITIVES`, `REPO-PQ-MENTIONS` (`[Inferred]`), `REPO-CLASSICAL`, `REPO-SOLIDITY`, with commit-pinned permalinks |
+| GitHub repositories | - | N/A (code and build artifacts) | `REPO-COMMIT`, `REPO-PQ-PRIMITIVES`, `REPO-PQ-MENTIONS` (`[Inferred]`), `REPO-CLASSICAL`, `REPO-SOLIDITY`, with commit-pinned permalinks. 19 Dec 2026 additions: GitHub CI Action for PR post-quantum regression gates (`HP-24`, `action.yml`, `./pq-check ci-gate`) |
 
 Live classical precompiles and curve math the roadmap lists for EVM: `ecrecover` (`0x01`), BN254 (`0x06`–`0x08`), KZG (`0x0a`), modexp (`0x05`), BLS12-381 (EIP-2537), P-256 (`0x100`), EIP-7702 account delegation, and embedded elliptic-curve constants.
 
@@ -68,6 +70,7 @@ The 17 Dec 2026 suite record above is unchanged. The 19 Dec 2026 build added the
 - Base (`8453`): Uniswap Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`) for `L-064`. Live Base Permit2 reports `EVM-SIG-ENTRYPOINTS: EIP-712, ERC-1271` (offset `0x227b`) and `EVM-HEGOTA-PQ: ecRecover paired with ERC-1271 (0x1626ba7e) fallback`.
 - Base (`8453`) live `HP-23` diffs (~16:30 GMT): USDC proxy (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) vs Uniswap Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`) recorded `on_chain_change`, `proxy_implementation` `0x2ce6311ddae708829bc0784c967b7d77d19fd779 -> null`, Added 0 / Removed 5 / Changed 9 / Unchanged 6. The same USDC proxy vs its current `FiatTokenV2_2` implementation (`0x2ce6311ddae708829bc0784c967b7d77d19fd779`) with `--dry-run` recorded `on_chain_change`, Added 0 / Removed 3 / Changed 7 / Unchanged 10, `written: false`. Live self-diff of Base Permit2 vs Base Permit2 with `--dry-run` recorded `unchanged`, Added 0 / Removed 0 / Changed 0 / Unchanged 15.
 - Synthetic fixture: a Safe ERC-1271 contract owner calling `ecrecover`, reported as `classical_ecrecover` (`1 ERC-1271 contract signer(s) (1 ecrecover)`) for `HP-21` (`pqcheck/safe_erc1271.py`).
+- GitHub CI (`HP-24`, ~16:43 GMT): end-to-end verified on a temp git repo PR commit adding `contracts/Signer.sol` calling `ecrecover(h, v, r, s)` with `--fail-on new-classical`: exit `2`, `has-changes=true`, `added-count=1`, `changed-count=1`, `added-classical-count=1`, `policy-triggered=true`, emitting evidence-only Markdown summary. Also verified `./pq-check ci-gate --path . --dry-run --format md` on `pq-check` itself (`mode: snapshot`, exit `0`, zero writes).
 
 ## Verification evidence (17 Dec 2026)
 
@@ -119,6 +122,16 @@ A further two consecutive clean passes were recorded about 16:30 GMT after `HP-2
 | `make proof-check` | passed twice |
 | `make garden-check` | passed twice |
 
+A further two consecutive clean passes were recorded about 16:43 GMT after `HP-24`.
+
+| Check | 19 Dec 2026 ~16:43 GMT result (both passes) |
+|---|---|
+| `make models` | 25 passed |
+| `./pq-check drive verify` | 361 passed, 6 live passed, 20 lint rules, 64 guarded lessons (passed twice, 79–80s each) |
+| `make bench-check` | p50 0.221–0.225 ms, p95 0.348–0.361 ms (ceiling 250.0 ms, passed twice) |
+| `make proof-check` | passed twice |
+| `make garden-check` | passed twice |
+
 ## Build milestones (19 Dec 2026)
 
 All times in this section are Europe/Dublin (GMT / UTC+0). Findings below are evidence-only.
@@ -155,6 +168,14 @@ All times in this section are Europe/Dublin (GMT / UTC+0). Findings below are ev
   - Base USDC proxy (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) vs its current `FiatTokenV2_2` implementation (`0x2ce6311ddae708829bc0784c967b7d77d19fd779`) (`--dry-run`): `on_chain_change`, Added 0 / Removed 3 / Changed 7 / Unchanged 10, `written: false`.
   - Live self-diff of Base Permit2 vs Base Permit2 (`--dry-run`): `unchanged`, Added 0 / Removed 0 / Changed 0 / Unchanged 15.
 - Guarded by 10 unit, Hypothesis property, and CLI tests in `tests/test_diff.py` (including regression guards for `zos_implementation`/`eip1967_implementation` extraction and negative `bytecode-scan` envelope suppression on unchanged answers) and `lint:no-verdict-words`.
+
+### HP-24 — GitHub CI Action for PR post-quantum regression gates (`action.yml`, `./pq-check ci-gate`, `pqcheck/ci_gate.py`, `pqcheck/ci_gate_cli.py`, `docs/examples/pq-check-pr-gate.yml`, `docs/features/ci-gate.md`, `tests/test_ci_action.py`)
+
+- Reusable composite GitHub Action at repo root (`action.yml`, passing all inputs via `env:` with zero raw `${{ inputs.* }}` shell interpolation) plus CLI command `./pq-check ci-gate` (`pq-check/ci-gate/v1`).
+- Supports `git-diff` (isolated `git archive` export of `--base-ref`), `baseline-diff`, `report-diff`, and `snapshot` modes; strips commit-SHA-only drift in repo diffs; emits evidence-only GitHub Step Summary Markdown (`$GITHUB_STEP_SUMMARY`) and `$GITHUB_OUTPUT` metrics (`has-changes`, `added-count`, `changed-count`, `removed-count`, `added-classical-count`, `removed-pq-count`, `policy-triggered`, `summary-path`, `json-path`).
+- Supports explicit factual `--fail-on` policies (`none` default, `new-classical`, `removed-pq`, `dep-advisory`, `kat-regression`, `any-on-chain-change`, `any-regression`) with deterministic exit codes (`0` clean/informational, `2` factual policy triggered, `1` usage/runtime error) and `--dry-run` (writes zero files and leaves `$GITHUB_STEP_SUMMARY` / `$GITHUB_OUTPUT` untouched).
+- End-to-end verified on a temp git repo PR commit adding `contracts/Signer.sol` calling `ecrecover(h, v, r, s)` with `--fail-on new-classical`: exit `2`, `has-changes=true`, `added-count=1`, `changed-count=1`, `added-classical-count=1`, `policy-triggered=true`, emitting evidence-only Markdown summary; also verified `./pq-check ci-gate --path . --dry-run --format md` on `pq-check` itself (`mode: snapshot`, exit `0`, zero writes).
+- Guarded by 10 unit, Hypothesis property, YAML schema, and subprocess e2e tests in `tests/test_ci_action.py` and `lint:no-verdict-words`.
 
 ### Ethereum Foundation `pq-chain-analysis` cards
 
@@ -261,9 +282,17 @@ On 19 Dec 2026 (~16:30 GMT), contract upgrade-diff mode (`HP-23`) is:
 
 `--dry-run` writes zero files. `--help` lists all commands and flags.
 
+On 19 Dec 2026 (~16:43 GMT), GitHub CI Action PR post-quantum regression gates (`HP-24`) are:
+
+```bash
+./pq-check ci-gate --path . --dry-run --format md
+```
+
+`--dry-run` writes zero files and leaves `$GITHUB_STEP_SUMMARY` / `$GITHUB_OUTPUT` untouched. The reusable composite Action is `action.yml` at repo root; an example workflow is `docs/examples/pq-check-pr-gate.yml`.
+
 Live chain reads depend on public RPC and indexer state at the time of the run. Block numbers and rounds above are the ones recorded in the artifacts.
 
-These command blocks are copied from the outline and the proof sheet. The implementations they name are not in this documentation commit. The outline lists `./pq-check drive` steps, an MCP server, and GitHub Action status (scaffold) for agents and CI. The proof sheet records the `./pq-check drive` commands above.
+These command blocks are copied from the outline and the proof sheet. The implementations they name are not in this documentation commit. The outline lists `./pq-check drive` steps, an MCP server, and GitHub Action status (scaffold) for agents and CI. The proof sheet records the `./pq-check drive` commands above. On 19 Dec 2026 (~16:43 GMT), the build records `HP-24` (`action.yml` and `./pq-check ci-gate`) as shipped.
 
 ## Method
 
@@ -280,7 +309,7 @@ As of the 21:19:56 Dublin gate, `LESSONS.md` has 31 lessons (`L-001` through `L-
 
 `docs/FEATURE-MAP.md`, `docs/features/`, and `LESSONS.md` are named by the playbook. They are not in this documentation set.
 
-On 19 Dec 2026, `./pq-check drive verify` recorded 64+ guarded lessons and 20 lint rules. Lesson `L-064` records the Uniswap Permit2 left-aligned `PUSH32` ERC-1271 selector miss and the `selectors_present()` fix in `pqcheck/bytecode/patterns.py`, guarded by positive and 5 negative regression tests in `tests/test_bytecode.py`. The ~16:30 GMT gate after `HP-23` recorded 351 passed, 6 live passed, 20 lint rules, and 64 guarded lessons.
+On 19 Dec 2026, `./pq-check drive verify` recorded 64+ guarded lessons and 20 lint rules. Lesson `L-064` records the Uniswap Permit2 left-aligned `PUSH32` ERC-1271 selector miss and the `selectors_present()` fix in `pqcheck/bytecode/patterns.py`, guarded by positive and 5 negative regression tests in `tests/test_bytecode.py`. The ~16:30 GMT gate after `HP-23` recorded 351 passed, 6 live passed, 20 lint rules, and 64 guarded lessons. The ~16:43 GMT gate after `HP-24` recorded 361 passed, 6 live passed, 20 lint rules, and 64 guarded lessons.
 
 ## Limits recorded in the sources
 
@@ -295,7 +324,7 @@ Further checks the roadmap lists as next, with the fixture it names:
 
 - HP-04: NIST Known Answer Test vectors via `eth_call` against a deployed Falcon / ML-DSA / SPHINCS+ verifier. Next fixture: deployed `ETHFALCON` verifier and `tests/test_pq_kat.py`.
 - HP-13: `STATICCALL` detection for EIP-8538 and EIP-8355 once precompile addresses are assigned, then FIPS 205 / FIPS 204 KAT vectors via `eth_call`.
-- Unnamed storage-slot or immutable verifier discovery when no Sourcify ABI exists.
+- HP-25: EVM unnamed storage-slot and immutable verifier discovery for unverified proxies/routers when no Sourcify ABI exists.
 - HP-08 and HP-05: a live Safe-owned contract in `suite/targets.json`, and an ERC-8004-style agent-registry controller check.
 - A new EF seed kept `used_for_development: false`. The proof sheet records that no held-out sample has been scored.
 - Solana: Squads multisig member and threshold decoding; BPF instruction scan for Ed25519 and secp256k1 precompiles and hash-based PQ vault patterns; a PQ syscall check once a mainnet feature gate or precompile address is assigned.
@@ -305,7 +334,7 @@ The outline also states that stored addresses without a named getter, module lis
 
 Queued on 19 Dec 2026 in the [multi-chain roadmap](docs/multichain-pq-roadmap.md), evidence-only:
 
-- `HP-24`: GitHub CI Action for PR post-quantum regression gates.
+- `HP-25`: EVM unnamed storage-slot and immutable verifier discovery for unverified proxies/routers.
 
 ## Relationship to HEY Research Lab
 
@@ -320,5 +349,5 @@ Primary sources cited by the proof sheet, playbook, tracker scope, and roadmap:
 - HEY BN254 page and HEY "Building now" surface (Robinhood Chain ranking fetched 17 Dec 2026 15:50 Dublin). The proof sheet does not print a URL for those pages.
 - Ethereum Foundation `pq-chain-analysis` cards (seeds 17, 18, and 19).
 - Robinhood Chain RPC (chain 4663), Sourcify, Algorand `algod` and indexer (`mainnet-api.algonode.cloud`, `mainnet-idx.algonode.cloud`), and go-algorand consensus naming, as cited beside the facts above.
-- 19 Dec 2026 live reads: Robinhood Chain ERC-8547 daily anchor (`0xd730...`), `FlyLogRootsV2` (`0x9344...`), and `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5`); Base Uniswap Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`); Base USDC proxy (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) and its current `FiatTokenV2_2` implementation (`0x2ce6311ddae708829bc0784c967b7d77d19fd779`) for `HP-23`.
+- 19 Dec 2026 live reads: Robinhood Chain ERC-8547 daily anchor (`0xd730...`), `FlyLogRootsV2` (`0x9344...`), and `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5`); Base Uniswap Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`); Base USDC proxy (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) and its current `FiatTokenV2_2` implementation (`0x2ce6311ddae708829bc0784c967b7d77d19fd779`) for `HP-23`. `HP-24` (~16:43 GMT) records a temp git repo PR commit adding `contracts/Signer.sol` calling `ecrecover(h, v, r, s)`, and `./pq-check ci-gate --path . --dry-run --format md` on `pq-check` itself.
 - Example repository in the outline quickstart: [ZKNoxHQ/ETHFALCON](https://github.com/ZKNoxHQ/ETHFALCON).
