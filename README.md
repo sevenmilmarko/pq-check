@@ -4,7 +4,7 @@ Post-quantum crypto inventory for smart contracts, programs and repos. Evidence 
 
 pq-check reports facts about deployed code and keys, each with its evidence, and gives no score, grade, or verdict. It is an independent project built for builders listed on HEY Research Lab. HEY Research Lab has not reviewed or endorsed it.
 
-Figures, dates, rounds, block numbers, and addresses below are copied from the proof sheet and the documents linked here. Proof-sheet times on 17 Dec 2026 are Europe/Dublin (UTC+0), the same as UTC on that date. Artifact paths named in those documents (`logs/`, `demo/`, `tests/`, `reports/`) are citations; this documentation set is the README, the proof sheet, and `docs/`.
+Figures, dates, rounds, block numbers, and addresses below are copied from the proof sheet and the documents linked here. Proof-sheet times on 17 Dec 2026 are Europe/Dublin (UTC+0), the same as UTC on that date. Times on 19 Dec 2026 are Europe/Dublin (GMT / UTC+0). Artifact paths named in those documents (`logs/`, `demo/`, `tests/`, `reports/`) are citations; this documentation set is the README, the proof sheet, and `docs/`.
 
 - [Public proof sheet](proof-sheet-public.md)
 - [Poteto method: mistakes into deterministic checks](docs/hey-poteto-playbook.md)
@@ -14,7 +14,7 @@ Figures, dates, rounds, block numbers, and addresses below are copied from the p
 
 ## What it reports
 
-A check records which elliptic-curve and pairing primitives deployed code calls (BN254, BLS12-381, KZG, P-256), where signatures are accepted (`ecrecover`, permit, EIP-712, ERC-1271), whether code can be upgraded, which keys control it, and whether those public keys are already on chain.
+A check records which elliptic-curve and pairing primitives deployed code calls (BN254, BLS12-381, KZG, P-256), where signatures are accepted (`ecrecover`, permit, EIP-712, ERC-1271), whether code can be upgraded, which keys control it, and whether those public keys are already on chain. As of 19 Dec 2026 the same evidence-only reports also cover ERC-8547 AI-agent post-quantum anchors (`HP-20`), Safe ERC-1271 contract owners (`HP-21`), left-aligned `PUSH32` ERC-1271 selector matching (`L-064`), and a one-click `replay.sh` inside every signed proof bundle (`HP-22`).
 
 Each check is a plain-English question, a factual answer, and on-chain or commit-pinned evidence, plus a CycloneDX 1.6 CBOM. The repository outline names the report labels verified, single-read, and `[Inferred]`. The playbook and roadmap record `[Inferred]` as the tag for prose mentions and for `EVM-PQ-PRIMITIVE` and `REPO-PQ-MENTIONS`.
 
@@ -22,15 +22,17 @@ The outline describes the output bundle as `report.json`, `report.md`, `cbom.jso
 
 Signed-bundle check recorded for `reports/selftest-zkedge` at the 17 Dec 2026 21:19 Dublin gate: SHA-256 and SHA3-256 match; ML-DSA-65 and SLH-DSA-SHA2-128s signatures verified by pqcrypto and again by noble-post-quantum (the playbook names the Node package `paulmillr/noble-post-quantum`); attestation hash matches; `cbom.json` matches the signed report; the bundle record is `ok = true` (`demo/make-verify-output.txt`, 21:19).
 
+On 19 Dec 2026, every `pq-check proof` bundle also includes an executable, read-only `replay.sh` (`HP-22`, `pqcheck/replay.py`) for offline dual-PQ signature verification (`--offline`) and read-only EVM, Solana, and Algorand RPC bytecode and anchor replay (`--rpc` / `--latest`).
+
 ## Chains and checks
 
 Chain IDs are from the [multi-chain roadmap](docs/multichain-pq-roadmap.md). The support line is from the [repository outline](docs/github-repo-outline.md): EVM (Robinhood Chain, Base, Ethereum, BNB Smart Chain, Elysium) full; Solana and Algorand partial, including Falcon-1024 `pqsig` accounts; GitHub repositories.
 
 The fixed live suite on 17 Dec 2026 16:07:54 Dublin covered 31 targets. By source: Robinhood Chain 22, Solana 2, GitHub repositories 2, Ethereum 1, Base 1, BNB Smart Chain 1, Elysium 1, Algorand 1.
 
-| Family | Chain IDs | Native post-quantum on mainnet, as the roadmap records it | Checks the 17 Dec 2026 docs record as detected |
+| Family | Chain IDs | Native post-quantum on mainnet, as the roadmap records it | Checks the 17 Dec 2026 docs record as detected, plus 19 Dec 2026 additions |
 |---|---|---|---|
-| EVM | Ethereum `1`, Base `8453`, Robinhood Chain `4663`, BNB Smart Chain `56`, Elysium `99901` | No native EVM post-quantum signature precompile is live on mainnet. Robinhood Chain, Base, BNB Smart Chain, and Elysium inherit the EVM precompile set. PQ verification on EVM today lives in smart-contract verifiers (such as ETHFALCON) or draft EIPs. On Ethereum, EIP-8538 (SLH-DSA / FIPS 205, draft created 5 December 2026) and EIP-8355 (ML-DSA) are drafts. | `EVM-BN254`, `EVM-BN254-PAIRING`, `EVM-ECRECOVER`, `EVM-P256`, `EVM-BLS12`, `EVM-KZG`, `EVM-MODEXP`, `EVM-CURVE-IN-CODE`; `EVM-LINKED` (routers, diamond facets, ERC-7579 validator modules, Safe modules, ABI-named verifier registries); `EVM-DAC-BLS`; `EVM-PERMIT`, `EVM-SIG-ENTRYPOINTS`, `EVM-UPGRADE-PATH`, `EVM-FROZEN-VERIFIER`; `EVM-ROLE-<role>`, `EVM-ROLE-<role>-EXPOSED`, `EVM-ROLE-<role>-7702`, `EVM-ROLE-<role>-SIGNERS`, `EVM-EXPOSED-VALUE`; `EVM-SOURCE-MATCH` via Sourcify on all 5 EVM chains; `EVM-PQ-PRIMITIVE` tagged `[Inferred]` |
+| EVM | Ethereum `1`, Base `8453`, Robinhood Chain `4663`, BNB Smart Chain `56`, Elysium `99901` | No native EVM post-quantum signature precompile is live on mainnet. Robinhood Chain, Base, BNB Smart Chain, and Elysium inherit the EVM precompile set. PQ verification on EVM today lives in smart-contract verifiers (such as ETHFALCON) or draft EIPs. On Ethereum, EIP-8538 (SLH-DSA / FIPS 205, draft created 5 December 2026) and EIP-8355 (ML-DSA) are drafts. | `EVM-BN254`, `EVM-BN254-PAIRING`, `EVM-ECRECOVER`, `EVM-P256`, `EVM-BLS12`, `EVM-KZG`, `EVM-MODEXP`, `EVM-CURVE-IN-CODE`; `EVM-LINKED` (routers, diamond facets, ERC-7579 validator modules, Safe modules, ABI-named verifier registries); `EVM-DAC-BLS`; `EVM-PERMIT`, `EVM-SIG-ENTRYPOINTS`, `EVM-UPGRADE-PATH`, `EVM-FROZEN-VERIFIER`; `EVM-ROLE-<role>`, `EVM-ROLE-<role>-EXPOSED`, `EVM-ROLE-<role>-7702`, `EVM-ROLE-<role>-SIGNERS`, `EVM-EXPOSED-VALUE`; `EVM-SOURCE-MATCH` via Sourcify on all 5 EVM chains; `EVM-PQ-PRIMITIVE` tagged `[Inferred]`. 19 Dec 2026 additions: ERC-8547 PQ anchor detection (`HP-20`); Safe ERC-1271 contract-owner inspection (`HP-21`); left-aligned `PUSH32` ERC-1271 selector matching (`L-064`); `EVM-HEGOTA-PQ` recorded on live Base Permit2 |
 | Solana | - | Accounts and transaction authorization use Ed25519. No native protocol-level post-quantum account signature scheme is live on mainnet today. PQ work in the Solana ecosystem is currently at the program/vault and proposal stage. | `SOL-UPGRADEABLE`; `SOL-ROLE-<role>` (Ed25519 key, off-curve PDA, or renounced); `SOL-ROLE-<role>-EXPOSED` |
 | Algorand | - | Consensus v43 is live and preserves v42's `EnablePQSchemeFalcon1024`. Native Falcon-1024 `pqsig` accounts (scheme `f1`) and rekeying existing accounts to a `pqsig` authority are live. AVM v12 has `falcon_verify`. | `ALGO-<PROGRAM>-OPS`, `ALGO-<PROGRAM>-FALCON`; `ALGO-ROLE-<role>`, `ALGO-AUTHORITY-<role>`, `ALGO-ROLE-UNREAD` (Ed25519, native Falcon-1024 `pqsig`, rekeyed-to-`pqsig`, or off-curve authority whose scheme was not confirmed) |
 | GitHub repositories | - | N/A (code and build artifacts) | `REPO-COMMIT`, `REPO-PQ-PRIMITIVES`, `REPO-PQ-MENTIONS` (`[Inferred]`), `REPO-CLASSICAL`, `REPO-SOLIDITY`, with commit-pinned permalinks |
@@ -55,6 +57,14 @@ Chain benchmarks the roadmap records as already in `demo/suite-results.md` on 17
 - Repositories: `ETHFALCON` and `liboqs-python`.
 
 `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5` in the outline quickstart; `0x2828…f6a5` in the playbook) is the Robinhood Chain example in lesson L-001. The playbook records that moving to CFG abstract interpretation and grouping entry stacks by return-address signature lifted reachable blocks on that contract from 123/910 to 907/910. Lesson L-003 records a keyword match that flagged SUPERCOP / NIST PQC C reference code in `ETHFALCON` as 59 libsodium hits; that case is a regression test, and prose mentions are tagged `[Inferred]`.
+
+### Targets named in the 19 Dec 2026 docs
+
+The 17 Dec 2026 suite record above is unchanged. The 19 Dec 2026 build added these live and fixture records:
+
+- Robinhood Chain (`4663`): ERC-8547 daily anchor (`0xd730...`) and `FlyLogRootsV2` (`0x9344...`) for `HP-20` (`pqcheck/agent_pq_anchor.py`). `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5`) for `HP-22` `replay.sh`: offline dual-PQ verification passed, and `--rpc --latest` matched the 18,367-byte `code_sha256`. A non-archive RPC that prunes historical blocks returns an explicit hint.
+- Base (`8453`): Uniswap Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`) for `L-064`. Live Base Permit2 reports `EVM-SIG-ENTRYPOINTS: EIP-712, ERC-1271` (offset `0x227b`) and `EVM-HEGOTA-PQ: ecRecover paired with ERC-1271 (0x1626ba7e) fallback`.
+- Synthetic fixture: a Safe ERC-1271 contract owner calling `ecrecover`, reported as `classical_ecrecover` (`1 ERC-1271 contract signer(s) (1 ecrecover)`) for `HP-21` (`pqcheck/safe_erc1271.py`).
 
 ## Verification evidence (17 Dec 2026)
 
@@ -81,6 +91,46 @@ Seven saved gate logs record a pass. The 19:00 build pass is recorded in the lea
 - Lint rules: 17. Lessons: 31 (`L-001` to `L-031`), each guarded by a named test or lint rule; lint fails if a guard is missing.
 - Signed verification bundle: see `reports/selftest-zkedge` above.
 - Unattended-run contract: manifest `20261217T211956Z-0f42f9` shows exit 0, no writes outside the project, decoy secret not leaked.
+
+## Verification evidence (19 Dec 2026)
+
+All times in this section are Europe/Dublin (GMT / UTC+0). The 17 Dec 2026 gate table above is preserved.
+
+Two consecutive clean passes were recorded: 14:48–14:49 GMT, and again about 16:00 GMT after `HP-22`.
+
+| Check | 19 Dec 2026 result (both passes) |
+|---|---|
+| `make models` | 25 passed |
+| `./pq-check drive verify` | 343+ passed, 20 lint rules, 64+ guarded lessons (passed twice) |
+| `make bench-check` | p95 0.356–0.43 ms (passed twice) |
+| `make proof-check` | passed twice |
+| `make garden-check` | passed twice |
+
+## Build milestones (19 Dec 2026)
+
+All times in this section are Europe/Dublin (GMT / UTC+0). Findings below are evidence-only.
+
+### HP-20 — ERC-8547 AI-agent post-quantum anchors (`pqcheck/agent_pq_anchor.py`)
+
+- Detects on-chain ERC-8547 PQ anchor contracts and emits evidence-only findings.
+- Live-verified on Robinhood Chain against an ERC-8547 daily anchor (`0xd730...`) and `FlyLogRootsV2` (`0x9344...`).
+
+### HP-21 — Safe ERC-1271 contract-owner inspection (`pqcheck/safe_erc1271.py`)
+
+- Inspects Safe multisig contract owners implementing `isValidSignature(bytes32,bytes)` (`0x1626ba7e`) and reports whether an owner falls back to classical `ecrecover`.
+- Verified with a synthetic Safe ERC-1271 contract owner calling `ecrecover`, reported factually as `classical_ecrecover` (`1 ERC-1271 contract signer(s) (1 ecrecover)`).
+
+### Lesson L-064 — Uniswap Permit2 left-aligned `PUSH32` ERC-1271 selector detection (`pqcheck/bytecode/patterns.py`)
+
+- Live Base trial on Uniswap Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`) uncovered a miss where `ERC-1271` (`0x1626ba7e`) is encoded as a left-aligned 32-byte `PUSH32` constant (`bytes4 << 224`) at bytecode offset `0x227b`.
+- `selectors_present()` now matches exact left-aligned 32-byte `PUSH32` ERC-1271 constants (`0x1626ba7e` followed by 28 zero bytes). Positive and 5 negative regression tests were added in `tests/test_bytecode.py`, and Lesson `L-064` was recorded in `LESSONS.md`.
+- Live Base Permit2 reports `EVM-SIG-ENTRYPOINTS: EIP-712, ERC-1271` (offset `0x227b`) and `EVM-HEGOTA-PQ: ecRecover paired with ERC-1271 (0x1626ba7e) fallback`.
+
+### HP-22 — One-click `replay.sh` inside every signed proof bundle (`pqcheck/replay.py`)
+
+- Every `pq-check proof` bundle includes an executable, read-only `replay.sh` script for one-click offline dual-PQ signature verification (`--offline`) and read-only EVM, Solana, and Algorand RPC bytecode and anchor replay (`--rpc` / `--latest`).
+- Live-verified against Robinhood Chain `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5`): offline dual-PQ verification passed and `--rpc --latest` matched the 18,367-byte `code_sha256` (with an explicit hint when a non-archive RPC prunes historical blocks).
+- Guarded by `tests/test_replay.py`, including Hypothesis `bash -n` shell-safety invariants.
 
 ### Ethereum Foundation `pq-chain-analysis` cards
 
@@ -170,6 +220,15 @@ make setup
 
 `./pq-check verify <bundle>` checks SHA-256, SHA3-256, and both PQ signatures with pqcrypto and again with noble-post-quantum. `make suite` is the fixed live suite, each target scanned twice, with BN254 entries compared with HEY's BN254 page. `make ef-baseline` is the outside baseline against Ethereum Foundation `pq-chain-analysis` cards, with first-run scores and development-sample labels.
 
+On 19 Dec 2026, a signed proof bundle also contains `replay.sh` (`HP-22`). From the bundle directory:
+
+```bash
+./replay.sh --offline          # dual-PQ signature verification
+./replay.sh --rpc --latest     # read-only RPC bytecode and anchor replay
+```
+
+Live verification of that script on Robinhood Chain `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5`) recorded that offline dual-PQ verification passed and that `--rpc --latest` matched the 18,367-byte `code_sha256`. When a non-archive RPC prunes historical blocks, `replay.sh` prints an explicit hint.
+
 Live chain reads depend on public RPC and indexer state at the time of the run. Block numbers and rounds above are the ones recorded in the artifacts.
 
 These command blocks are copied from the outline and the proof sheet. The implementations they name are not in this documentation commit. The outline lists `./pq-check drive` steps, an MCP server, and GitHub Action status (scaffold) for agents and CI. The proof sheet records the `./pq-check drive` commands above.
@@ -188,6 +247,8 @@ As of the 21:19:56 Dublin gate, `LESSONS.md` has 31 lessons (`L-001` through `L-
 - A new lint or regression test is run against a failing fixture first (for example `tests/fixtures/deprecation-unpaired.py.txt`) before the passing fixture is accepted.
 
 `docs/FEATURE-MAP.md`, `docs/features/`, and `LESSONS.md` are named by the playbook. They are not in this documentation set.
+
+On 19 Dec 2026, `./pq-check drive verify` recorded 64+ guarded lessons and 20 lint rules. Lesson `L-064` records the Uniswap Permit2 left-aligned `PUSH32` ERC-1271 selector miss and the `selectors_present()` fix in `pqcheck/bytecode/patterns.py`, guarded by positive and 5 negative regression tests in `tests/test_bytecode.py`.
 
 ## Limits recorded in the sources
 
@@ -210,6 +271,11 @@ Further checks the roadmap lists as next, with the fixture it names:
 
 The outline also states that stored addresses without a named getter, module list, or router are not followed, and that live results depend on chain state at run time.
 
+Queued on 19 Dec 2026 in the [multi-chain roadmap](docs/multichain-pq-roadmap.md), evidence-only:
+
+- `HP-23`: contract upgrade-diff mode (compare a contract's PQ inventory before and after a proxy upgrade or new deployment).
+- `HP-24`: GitHub CI Action for PR post-quantum regression gates.
+
 ## Relationship to HEY Research Lab
 
 Built for builders listed on HEY and follows its evidence-first style. Independent project. HEY Research Lab has not reviewed or endorsed it.
@@ -223,4 +289,5 @@ Primary sources cited by the proof sheet, playbook, tracker scope, and roadmap:
 - HEY BN254 page and HEY "Building now" surface (Robinhood Chain ranking fetched 17 Dec 2026 15:50 Dublin). The proof sheet does not print a URL for those pages.
 - Ethereum Foundation `pq-chain-analysis` cards (seeds 17, 18, and 19).
 - Robinhood Chain RPC (chain 4663), Sourcify, Algorand `algod` and indexer (`mainnet-api.algonode.cloud`, `mainnet-idx.algonode.cloud`), and go-algorand consensus naming, as cited beside the facts above.
+- 19 Dec 2026 live reads: Robinhood Chain ERC-8547 daily anchor (`0xd730...`), `FlyLogRootsV2` (`0x9344...`), and `ZKEdgeOpenVerifier` (`0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5`); Base Uniswap Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`).
 - Example repository in the outline quickstart: [ZKNoxHQ/ETHFALCON](https://github.com/ZKNoxHQ/ETHFALCON).
