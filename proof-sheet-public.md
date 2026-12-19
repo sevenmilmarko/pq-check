@@ -2,7 +2,7 @@
 
 Draft for review, 17 Dec 2026. Not published. Every figure below is copied from a named artifact in this repository, listed beside it.
 All times are Europe/Dublin (UTC+0), which is the same as UTC on this date.
-Updated 19 Dec 2026 with HP-20, HP-21, L-064, HP-22, HP-23, and HP-24. Times on 19 Dec 2026 are Europe/Dublin (GMT / UTC+0). The 17 Dec 2026 sections below are preserved. Earlier 19 Dec 2026 records for HP-20, HP-21, L-064, HP-22, and HP-23 are preserved.
+Updated 19 Dec 2026 with HP-20, HP-21, L-064, HP-22, HP-23, HP-24, and HP-25. Times on 19 Dec 2026 are Europe/Dublin (GMT / UTC+0). The 17 Dec 2026 sections below are preserved. Earlier 19 Dec 2026 records for HP-20, HP-21, L-064, HP-22, HP-23, and HP-24 are preserved.
 
 pq-check is a post-quantum crypto inventory for smart contracts, programs and repositories. It reports facts about deployed code and keys, each with its evidence, and gives no score, grade or verdict. It is an independent project built for builders listed on HEY Research Lab; HEY Research Lab has not reviewed or endorsed it.
 
@@ -88,6 +88,24 @@ Two consecutive clean passes were recorded about 16:43 GMT after HP-24. The earl
 - make proof-check: passed twice.
 - make garden-check: passed twice.
 
+### Verification gate after HP-25 (19 Dec 2026 ~16:56 GMT)
+Two consecutive clean passes were recorded about 16:56 GMT after HP-25. The earlier 19 Dec 2026 gate tables above are preserved.
+
+| Check | 19 Dec 2026 ~16:56 GMT result (both passes) |
+|---|---|
+| make models | 25 passed |
+| ./pq-check drive verify | 367 passed, 6 live passed, 20 lint rules, 64 guarded lessons (passed twice, 81s each) |
+| make bench-check | p50 0.224–0.226 ms, p95 0.36–0.381 ms (ceiling 250.0 ms, passed twice) |
+| make proof-check | passed twice |
+| make garden-check | passed twice |
+
+### Current counts (19 Dec 2026 ~16:56 GMT gates after HP-25)
+- make models: 25 passed.
+- ./pq-check drive verify: 367 passed, 6 live passed, 20 lint rules, 64 guarded lessons (passed twice, 81s each).
+- make bench-check: p50 0.224–0.226 ms, p95 0.36–0.381 ms (ceiling 250.0 ms, passed twice).
+- make proof-check: passed twice.
+- make garden-check: passed twice.
+
 ## 2. Targets checked
 
 ### Fixed live suite (demo/suite-results.md, demo/suite-results.json)
@@ -109,6 +127,7 @@ The 17 Dec 2026 suite record above is unchanged. The 19 Dec 2026 build added the
 - HP-22 (pqcheck/replay.py): every pq-check proof bundle includes an executable, read-only replay.sh script for one-click offline dual-PQ signature verification (--offline) and read-only EVM/Solana/Algorand RPC bytecode and anchor replay (--rpc / --latest). Live-verified against Robinhood Chain ZKEdgeOpenVerifier (0x28285647f1f14632d3dcfa1d6248690b7ec2f6a5): offline dual-PQ verification passed and --rpc --latest matched the 18,367-byte code_sha256 (with an explicit hint when a non-archive RPC prunes historical blocks). Guarded by tests/test_replay.py including Hypothesis bash -n shell-safety invariants.
 - HP-23 (./pq-check diff, pqcheck/upgrade_diff.py, pqcheck/upgrade_diff_cli.py, docs/features/diff.md, tests/test_diff.py), verified 19 Dec 2026 ~16:30 GMT: compares two saved pq-check reports/bundles or two live on-chain EVM targets (such as a proxy vs a candidate implementation) via ./pq-check diff --before <a_or_addr> --after <b_or_addr> [--chain <chain>] [--out <dir>] [--format json|md] [--dry-run]. Emits evidence-only JSON (pq-check/upgrade-diff/v1) and Markdown grouping deltas into cryptographic_primitives, signature_entrypoints, upgrade_and_proxy, role_controllers, key_exposure, and other, while separating on_chain_change from tool_or_schema_only changes. Supports --dry-run (writes zero files) and lists all commands/flags in --help. Live-verified on Base mainnet: Base USDC proxy (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) vs Base Uniswap Permit2 (0x000000000022D473030F116dDEE9F6B43aC78BA3): on_chain_change, proxy_implementation 0x2ce6311ddae708829bc0784c967b7d77d19fd779 -> null, Added 0 / Removed 5 / Changed 9 / Unchanged 6. Base USDC proxy (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) vs its current FiatTokenV2_2 implementation (0x2ce6311ddae708829bc0784c967b7d77d19fd779) (--dry-run): on_chain_change, Added 0 / Removed 3 / Changed 7 / Unchanged 10, written: false. Live self-diff of Base Permit2 vs Base Permit2 (--dry-run): unchanged, Added 0 / Removed 0 / Changed 0 / Unchanged 15. Guarded by 10 unit, Hypothesis property, and CLI tests in tests/test_diff.py (including regression guards for zos_implementation/eip1967_implementation extraction and negative bytecode-scan envelope suppression on unchanged answers) and lint:no-verdict-words.
 - HP-24 (action.yml, ./pq-check ci-gate, pqcheck/ci_gate.py, pqcheck/ci_gate_cli.py, docs/examples/pq-check-pr-gate.yml, docs/features/ci-gate.md, tests/test_ci_action.py), verified 19 Dec 2026 ~16:43 GMT: reusable composite GitHub Action at repo root (action.yml, passing all inputs via env: with zero raw ${{ inputs.* }} shell interpolation) plus CLI command ./pq-check ci-gate (pq-check/ci-gate/v1). Supports git-diff (isolated git archive export of --base-ref), baseline-diff, report-diff, and snapshot modes; strips commit-SHA-only drift in repo diffs; emits evidence-only GitHub Step Summary Markdown ($GITHUB_STEP_SUMMARY) and $GITHUB_OUTPUT metrics (has-changes, added-count, changed-count, removed-count, added-classical-count, removed-pq-count, policy-triggered, summary-path, json-path). Supports explicit factual --fail-on policies (none default, new-classical, removed-pq, dep-advisory, kat-regression, any-on-chain-change, any-regression) with deterministic exit codes (0 clean/informational, 2 factual policy triggered, 1 usage/runtime error) and --dry-run (writes zero files and leaves $GITHUB_STEP_SUMMARY / $GITHUB_OUTPUT untouched). End-to-end verified on a temp git repo PR commit adding contracts/Signer.sol calling ecrecover(h, v, r, s) with --fail-on new-classical: exit 2, has-changes=true, added-count=1, changed-count=1, added-classical-count=1, policy-triggered=true, emitting evidence-only Markdown summary; also verified ./pq-check ci-gate --path . --dry-run --format md on pq-check itself (mode: snapshot, exit 0, zero writes). Guarded by 10 unit, Hypothesis property, YAML schema, and subprocess e2e tests in tests/test_ci_action.py and lint:no-verdict-words.
+- HP-25 (pqcheck/bytecode/slot_targets.py, pqcheck/evm_linked_slots.py, tests/test_slot_targets.py), verified 19 Dec 2026 ~16:56 GMT: CFG-backed symbolic bytecode analyzer (pqcheck/bytecode/slot_targets.py, 233 lines) discovers immutable/hardcoded PUSH12..PUSH20 and Solidity PUSH32 (0x7F) zero-padded address constants plus unnamed SLOAD (with optional SHR/DIV packed shift and AND 0xff..ff mask) storage slots that flow into STATICCALL, CALL, or DELEGATECALL targets, excluding precompiles (<= 0x100), zero address, 0xff..ff masks, non-call constants, and unreachable code. Bounded resolver (pqcheck/evm_linked_slots.py, 110 lines, max_slots_per_contract=8, limit=8) reads eth_getStorageAt against proxy storage when scanning implementations, verifies deployed bytecode via eth_getCode, prevents self-reference and mutual-cycle loops, and emits factual provenance on EVM-LINKED (bytecode-immutable / eth_getStorageAt, bytecode offset, slot, call op). Live-verified on Base and Robinhood Chain: Base L2StandardBridge (0x4200000000000000000000000000000000000010) discovered sload-slot 0x000...0003 at offset 0x16dc reading proxy storage -> L2CrossDomainMessenger (0x4200000000000000000000000000000000000007), matching eth_getStorageAt ground truth (2055-byte deployed bytecode). Base Uniswap Universal Router (0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD) live inspection caught solc PUSH32 (0x7F) encoding for address immutable; after widening 0x6B..0x73 to 0x6B..0x7F, discovered all 5 real immutable targets: Base WETH9 (0x4200...0006, STATICCALL), Uniswap Permit2 (0x0000...8ba3, CALL, surfacing EVM-ECRECOVER: yes), Seaport 1.5 (0x0000...14dc), 0x9e18...fe85, and Seaport 1.4 (0x0000...0dd6). Base L2CrossDomainMessenger (0x4200000000000000000000000000000000000007) discovered L2ToL1MessagePasser (0x4200...0016) via immutable-push20 at offset 0x1419. Base USDC (0x8335...2913), Base Permit2 (0x0000...8BA3), and Robinhood Chain ZKEdgeOpenVerifier (0x2828...f6a5): zero false positives, zero duplicate links. Guarded by 6 unit and Hypothesis fuzzing tests in tests/test_slot_targets.py (including PUSH32 immutable regression guard, packed SLOAD, cycle/cap safety, and 150-example bytecode fuzzing) and lint:no-verdict-words.
 
 ### Outside baseline: Ethereum Foundation pq-chain-analysis cards
 Each sample is 16 confirmed EF cards. A card counts when pq-check finds the primitive the EF pattern implies. All three samples are labelled development samples (used_for_development: true) because misses found on them were fixed on them (lesson L-027).
@@ -194,6 +213,8 @@ On 19 Dec 2026 (~16:43 GMT), GitHub CI Action PR post-quantum regression gates (
 
 --dry-run writes zero files and leaves $GITHUB_STEP_SUMMARY / $GITHUB_OUTPUT untouched. The reusable composite Action is action.yml at repo root; an example workflow is docs/examples/pq-check-pr-gate.yml.
 
+On 19 Dec 2026 (~16:56 GMT), HP-25 (pqcheck/bytecode/slot_targets.py, pqcheck/evm_linked_slots.py) records unnamed storage-slot and immutable verifier discovery, with factual EVM-LINKED provenance (bytecode-immutable / eth_getStorageAt, bytecode offset, slot, call op).
+
 Live chain reads depend on public RPC and indexer state at the time of the run; block numbers and rounds above are the ones recorded in the artifacts.
 
 ## Limits stated in the artifacts
@@ -201,4 +222,4 @@ Live chain reads depend on public RPC and indexer state at the time of the run; 
 - PQ verifier correctness (running NIST test vectors against a deployed PQ verifier) is planned, not built (HP-04).
 - Algorand rekey targets are matched by salted pqsig address; decoding the target's LogicSig to confirm falcon_verify is on the roadmap.
 - The third EF sample's file name still contains "unseen" although the file itself labels it a development sample.
-- Queued on 19 Dec 2026 (evidence-only, docs/multichain-pq-roadmap.md): HP-25 EVM unnamed storage-slot and immutable verifier discovery for unverified proxies/routers.
+- Queued on 19 Dec 2026 (evidence-only, docs/multichain-pq-roadmap.md): HP-26 Solana Squads v3/v4 multisig member and threshold decoding for upgrade authorities.
